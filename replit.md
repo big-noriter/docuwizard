@@ -1,0 +1,39 @@
+# Repository Analysis
+
+## Overview
+GPT-4 기반 문서 생성 플랫폼 - 챗봇 대화를 통해 전문 문서를 자동 생성하는 풀스택 웹 애플리케이션입니다.
+기술 스택: React, TypeScript, Express, PostgreSQL, OpenAI GPT-4, Notion API
+
+## User Preferences
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+풀스택 JavaScript 아키텍처 사용:
+- Frontend: React + Vite + Tailwind CSS (포트 3000)
+- Backend: Express.js (포트 5000)
+- Database: PostgreSQL with Drizzle ORM
+- External APIs: OpenAI GPT-4, Notion API
+
+## Key Components
+- ChatBot 컴포넌트: GPT-4 기반 대화 인터페이스
+- DocumentViewer: 생성된 문서 미리보기 및 편집
+- Home 대시보드: 채팅 세션 및 문서 관리
+- GPT 서비스: 문서 템플릿 분석 및 생성
+- Export 서비스: PDF, Notion, HTML 내보내기
+- Mermaid 서비스: 다이어그램 자동 생성
+
+## Data Flow
+사용자 → ChatBot → GPT-4 API → 문서 템플릿 매칭 → 문서 생성 → 데이터베이스 저장 → 내보내기
+
+## External Dependencies
+- OpenAI API: GPT-4 기반 대화 및 문서 생성
+- Notion API: 문서 내보내기
+- Puppeteer: PDF 생성
+- Mermaid.js: 다이어그램 생성
+
+## Recent Changes
+- 2025-01-16: 프로젝트 초기 구조 완성, 데이터베이스 스키마 설계, 기본 컴포넌트 구현
+- 백엔드/프론트엔드 기본 구조 생성, API 키 환경변수 설정 완료
+
+## Deployment Strategy
+Replit을 사용한 배포, 현재 개발 환경에서 서버/클라이언트 동시 실행
