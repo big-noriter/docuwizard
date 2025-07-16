@@ -42,6 +42,41 @@
       background: #f1f5f9;
       color: #1e293b;
       margin-right: 40px;
+      line-height: 1.6;
+    }
+    
+    .assistant-message h3 {
+      font-size: 18px;
+      font-weight: bold;
+      color: #1e293b;
+      margin: 16px 0 8px 0;
+    }
+    
+    .assistant-message strong {
+      color: #1e293b;
+      font-weight: 600;
+    }
+    
+    .assistant-message em {
+      color: #4b5563;
+      font-style: italic;
+    }
+    
+    .assistant-message code {
+      background: #e2e8f0;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+    }
+    
+    .assistant-message pre {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 4px;
+      border-left: 4px solid #3b82f6;
+      margin: 8px 0;
+      overflow-x: auto;
     }
     .input-container {
       display: flex;
@@ -95,6 +130,31 @@
       const [input, setInput] = useState('');
       const [isLoading, setIsLoading] = useState(false);
       const [sessionId] = useState(() => 'session_' + Date.now());
+      
+      // 메시지 포맷팅 함수
+      const formatMessage = (content) => {
+        return content
+          // 줄바꿈을 <br>로 변환
+          .replace(/\n/g, '<br>')
+          // **굵은 글씨**를 <strong>로 변환
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          // *기울임*을 <em>으로 변환
+          .replace(/\*(.*?)\*/g, '<em>$1</em>')
+          // 제목 변환 (# ## ### 등)
+          .replace(/^#{1,6}\s+(.*?)$/gm, '<h3 style="font-size: 18px; font-weight: bold; color: #1e293b; margin: 16px 0 8px 0;">$1</h3>')
+          // 번호 리스트 변환
+          .replace(/^(\d+)\.\s+(.*?)$/gm, '<div style="margin: 8px 0; padding-left: 16px;"><span style="font-weight: bold; color: #3b82f6;">$1.</span> $2</div>')
+          // 불릿 리스트 변환
+          .replace(/^-\s+(.*?)$/gm, '<div style="margin: 4px 0; padding-left: 16px;">• $1</div>')
+          // 코드 블록 변환
+          .replace(/```(.*?)```/gs, '<pre style="background: #f8fafc; padding: 12px; border-radius: 4px; border-left: 4px solid #3b82f6; margin: 8px 0; overflow-x: auto;"><code>$1</code></pre>')
+          // 인라인 코드 변환
+          .replace(/`(.*?)`/g, '<code style="background: #f1f5f9; padding: 2px 4px; border-radius: 3px; font-family: monospace;">$1</code>')
+          // 구분선 변환
+          .replace(/^---$/gm, '<hr style="margin: 16px 0; border: none; border-top: 1px solid #e2e8f0;">')
+          // 링크 변환
+          .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" style="color: #3b82f6; text-decoration: underline;">$1</a>');
+      };
       
       const sendMessage = async () => {
         if (!input.trim() || isLoading) return;
@@ -153,7 +213,7 @@
               
               {messages.map((message, index) => (
                 <div key={index} className={`message ${message.role === 'user' ? 'user-message' : 'assistant-message'}`}>
-                  {message.content}
+                  <div dangerouslySetInnerHTML={{ __html: formatMessage(message.content) }} />
                 </div>
               ))}
               

@@ -50,6 +50,12 @@ Preferred communication style: Simple, everyday language.
   - API 엔드포인트 통일 (/api/chat)
   - favicon 404 에러 해결
   - 통합 서버 스크립트 완성 (index.js)
+- 2025-01-16: 답변 가독성 대폭 개선 및 README.md 작성
+  - 마크다운 형식 지원 (굵은 글씨, 기울임, 제목, 리스트)
+  - 코드 블록 및 인라인 코드 하이라이트
+  - 줄바꿈 자동 처리로 읽기 쉬운 텍스트
+  - 번호 리스트 색상 구분 및 들여쓰기
+  - 프로젝트 README.md 파일 작성 완료
 
 ## Deployment Strategy
 Replit을 사용한 배포, 현재 개발 환경에서 서버/클라이언트 동시 실행
