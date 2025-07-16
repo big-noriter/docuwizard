@@ -117,6 +117,200 @@
       font-size: 18px;
       color: #64748b;
     }
+    
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .main-content {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .document-panel {
+      width: 45%;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .chat-panel {
+      width: 55%;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      max-height: 80vh;
+    }
+    
+    .document-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .document-header h2 {
+      margin: 0;
+      color: #1e293b;
+      font-size: 20px;
+    }
+    
+    .start-button {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .start-button:hover {
+      background: #059669;
+    }
+    
+    .chat-header {
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .chat-header h2 {
+      margin: 0;
+      color: #1e293b;
+      font-size: 20px;
+    }
+    
+    .chat-header p {
+      margin: 5px 0 0 0;
+      color: #64748b;
+      font-size: 14px;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+    
+    .form-section {
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border-left: 4px solid #3b82f6;
+    }
+    
+    .form-section h3 {
+      margin: 0 0 15px 0;
+      color: #1e293b;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .form-field {
+      margin-bottom: 15px;
+    }
+    
+    .form-field label {
+      display: block;
+      margin-bottom: 5px;
+      color: #374151;
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    
+    .form-field input:focus,
+    .form-field textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+    
+    .generate-button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+    }
+    
+    .generate-button:hover {
+      background: #2563eb;
+    }
+    
+    .clear-button {
+      background: #6b7280;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+    }
+    
+    .clear-button:hover {
+      background: #4b5563;
+    }
+    
+    .loading-indicator {
+      display: inline-flex;
+      gap: 4px;
+      margin-right: 8px;
+    }
+    
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3b82f6;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+    
+    .dot:nth-child(1) { animation-delay: -0.32s; }
+    .dot:nth-child(2) { animation-delay: -0.16s; }
+    .dot:nth-child(3) { animation-delay: 0s; }
+    
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -130,6 +324,17 @@
       const [input, setInput] = useState('');
       const [isLoading, setIsLoading] = useState(false);
       const [sessionId] = useState(() => 'session_' + Date.now());
+      const [businessData, setBusinessData] = useState({
+        businessName: '',
+        businessIdea: '',
+        targetCustomer: '',
+        marketSize: '',
+        revenueModel: '',
+        salesForecast: '',
+        funding: '',
+        teamStructure: '',
+        marketingStrategy: ''
+      });
       
       // 메시지 포맷팅 함수
       const formatMessage = (content) => {
@@ -194,53 +399,274 @@
           sendMessage();
         }
       };
+
+      const startBusinessProposal = () => {
+        setBusinessData({
+          businessName: '',
+          businessIdea: '',
+          targetCustomer: '',
+          marketSize: '',
+          revenueModel: '',
+          salesForecast: '',
+          funding: '',
+          teamStructure: '',
+          marketingStrategy: ''
+        });
+        setMessages([{
+          role: 'assistant',
+          content: '새로운 사업계획서 작성을 시작합니다. 왼쪽 양식을 채우거나 여기서 질문해주세요.'
+        }]);
+      };
+
+      const generateFromForm = async () => {
+        const filledFields = Object.entries(businessData).filter(([key, value]) => value.trim() !== '');
+        if (filledFields.length === 0) {
+          alert('최소 하나의 필드를 입력해주세요.');
+          return;
+        }
+
+        setIsLoading(true);
+        const formData = filledFields.map(([key, value]) => `${getFieldLabel(key)}: ${value}`).join('\n\n');
+        const prompt = `다음 정보를 바탕으로 전문적인 사업계획서를 작성해주세요:\n\n${formData}`;
+
+        try {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              sessionId,
+              message: prompt
+            })
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            setMessages(prev => [...prev, 
+              { role: 'user', content: '양식을 바탕으로 사업계획서를 생성해주세요.' },
+              { role: 'assistant', content: data.message.content }
+            ]);
+          } else {
+            alert('문서 생성 중 오류가 발생했습니다.');
+          }
+        } catch (error) {
+          alert('서버 연결 오류가 발생했습니다.');
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      const clearForm = () => {
+        setBusinessData({
+          businessName: '',
+          businessIdea: '',
+          targetCustomer: '',
+          marketSize: '',
+          revenueModel: '',
+          salesForecast: '',
+          funding: '',
+          teamStructure: '',
+          marketingStrategy: ''
+        });
+      };
+
+      const getFieldLabel = (key) => {
+        const labels = {
+          businessName: '사업명',
+          businessIdea: '사업 아이디어',
+          targetCustomer: '대상 고객',
+          marketSize: '시장 규모',
+          revenueModel: '수익 모델',
+          salesForecast: '매출 전망',
+          funding: '필요 자금',
+          teamStructure: '팀 구성',
+          marketingStrategy: '마케팅 전략'
+        };
+        return labels[key] || key;
+      };
       
       return (
-        <div className="container">
+        <div className="app-container">
           <div className="header">
             <h1 className="title">GPT 문서 생성 플랫폼</h1>
             <p className="subtitle">AI 기반 전문 문서 생성 서비스</p>
           </div>
           
-          <div className="chat-container">
-            <div style={{ height: '400px', overflowY: 'auto', marginBottom: '20px' }}>
-              {messages.length === 0 && (
-                <div className="message assistant-message">
-                  안녕하세요! 어떤 문서를 생성하고 싶으신가요?<br/>
-                  예: "사업계획서를 작성하고 싶습니다"
-                </div>
-              )}
+          <div className="main-content">
+            {/* 왼쪽 서류양식 패널 */}
+            <div className="document-panel">
+              <div className="document-header">
+                <h2>📋 사업계획서 양식</h2>
+                <button onClick={startBusinessProposal} className="start-button">
+                  새 문서 시작
+                </button>
+              </div>
               
-              {messages.map((message, index) => (
-                <div key={index} className={`message ${message.role === 'user' ? 'user-message' : 'assistant-message'}`}>
-                  <div dangerouslySetInnerHTML={{ __html: formatMessage(message.content) }} />
+              <div className="document-form">
+                <div className="form-section">
+                  <h3>1. 사업 개요</h3>
+                  <div className="form-field">
+                    <label>사업명:</label>
+                    <input 
+                      type="text" 
+                      value={businessData.businessName || ''} 
+                      onChange={(e) => setBusinessData({...businessData, businessName: e.target.value})}
+                      placeholder="사업명을 입력하세요"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label>사업 아이디어:</label>
+                    <textarea 
+                      value={businessData.businessIdea || ''} 
+                      onChange={(e) => setBusinessData({...businessData, businessIdea: e.target.value})}
+                      placeholder="사업 아이디어를 설명하세요"
+                      rows="3"
+                    />
+                  </div>
                 </div>
-              ))}
-              
-              {isLoading && (
-                <div className="message assistant-message">
-                  응답 생성 중...
+
+                <div className="form-section">
+                  <h3>2. 시장 분석</h3>
+                  <div className="form-field">
+                    <label>대상 고객:</label>
+                    <textarea 
+                      value={businessData.targetCustomer || ''} 
+                      onChange={(e) => setBusinessData({...businessData, targetCustomer: e.target.value})}
+                      placeholder="대상 고객층을 설명하세요"
+                      rows="2"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label>시장 규모:</label>
+                    <textarea 
+                      value={businessData.marketSize || ''} 
+                      onChange={(e) => setBusinessData({...businessData, marketSize: e.target.value})}
+                      placeholder="시장 규모와 경쟁 상황을 설명하세요"
+                      rows="2"
+                    />
+                  </div>
                 </div>
-              )}
+
+                <div className="form-section">
+                  <h3>3. 수익 모델</h3>
+                  <div className="form-field">
+                    <label>수익 구조:</label>
+                    <textarea 
+                      value={businessData.revenueModel || ''} 
+                      onChange={(e) => setBusinessData({...businessData, revenueModel: e.target.value})}
+                      placeholder="수익 모델을 설명하세요"
+                      rows="2"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label>매출 전망:</label>
+                    <textarea 
+                      value={businessData.salesForecast || ''} 
+                      onChange={(e) => setBusinessData({...businessData, salesForecast: e.target.value})}
+                      placeholder="향후 3년간 매출 전망을 입력하세요"
+                      rows="2"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-section">
+                  <h3>4. 운영 계획</h3>
+                  <div className="form-field">
+                    <label>필요 자금:</label>
+                    <textarea 
+                      value={businessData.funding || ''} 
+                      onChange={(e) => setBusinessData({...businessData, funding: e.target.value})}
+                      placeholder="초기 자금과 자금 조달 계획을 입력하세요"
+                      rows="2"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label>팀 구성:</label>
+                    <textarea 
+                      value={businessData.teamStructure || ''} 
+                      onChange={(e) => setBusinessData({...businessData, teamStructure: e.target.value})}
+                      placeholder="팀 구성과 역할 분담을 설명하세요"
+                      rows="2"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-section">
+                  <h3>5. 마케팅 전략</h3>
+                  <div className="form-field">
+                    <label>마케팅 계획:</label>
+                    <textarea 
+                      value={businessData.marketingStrategy || ''} 
+                      onChange={(e) => setBusinessData({...businessData, marketingStrategy: e.target.value})}
+                      placeholder="마케팅 전략을 설명하세요"
+                      rows="2"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-actions">
+                  <button onClick={generateFromForm} className="generate-button">
+                    📄 문서 생성하기
+                  </button>
+                  <button onClick={clearForm} className="clear-button">
+                    🔄 초기화
+                  </button>
+                </div>
+              </div>
             </div>
-            
-            <div className="input-container">
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="메시지를 입력하세요..."
-                className="input-field"
-                disabled={isLoading}
-              />
-              <button
-                onClick={sendMessage}
-                disabled={isLoading || !input.trim()}
-                className="send-button"
-              >
-                전송
-              </button>
+
+            {/* 오른쪽 채팅 패널 */}
+            <div className="chat-panel">
+              <div className="chat-header">
+                <h2>💬 AI 어시스턴트</h2>
+                <p>궁금한 점을 물어보세요</p>
+              </div>
+              
+              <div className="chat-messages">
+                {messages.length === 0 && (
+                  <div className="message assistant-message">
+                    안녕하세요! 사업계획서 작성을 도와드리겠습니다.<br/>
+                    왼쪽 양식을 채우거나 여기서 질문해주세요.
+                  </div>
+                )}
+                
+                {messages.map((message, index) => (
+                  <div key={index} className={`message ${message.role === 'user' ? 'user-message' : 'assistant-message'}`}>
+                    <div dangerouslySetInnerHTML={{ __html: formatMessage(message.content) }} />
+                  </div>
+                ))}
+                
+                {isLoading && (
+                  <div className="message assistant-message">
+                    <div className="loading-indicator">
+                      <div className="dot"></div>
+                      <div className="dot"></div>
+                      <div className="dot"></div>
+                    </div>
+                    응답 생성 중...
+                  </div>
+                )}
+              </div>
+              
+              <div className="input-container">
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="질문을 입력하세요..."
+                  className="input-field"
+                  disabled={isLoading}
+                />
+                <button
+                  onClick={sendMessage}
+                  disabled={isLoading || !input.trim()}
+                  className="send-button"
+                >
+                  전송
+                </button>
+              </div>
             </div>
           </div>
         </div>
