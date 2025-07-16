@@ -37,7 +37,7 @@ export function FormField({ label, name, type = 'text', placeholder, required, c
   const [value, setValue] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setValue(e.target.value);
+    setValue(e.target.value || '');
   };
 
   return (
@@ -50,7 +50,7 @@ export function FormField({ label, name, type = 'text', placeholder, required, c
         <Textarea
           id={name}
           name={name}
-          value={value}
+          value={value || ''}
           onChange={handleChange}
           placeholder={placeholder}
           required={required}
@@ -60,7 +60,7 @@ export function FormField({ label, name, type = 'text', placeholder, required, c
           id={name}
           name={name}
           type={type}
-          value={value}
+          value={value || ''}
           onChange={handleChange}
           placeholder={placeholder}
           required={required}
@@ -72,7 +72,7 @@ export function FormField({ label, name, type = 'text', placeholder, required, c
 
 // useForm hook for compatibility
 export function useForm(defaultValues: any = {}) {
-  const [values, setValues] = useState(defaultValues);
+  const [values, setValues] = useState(defaultValues || {});
   const [errors, setErrors] = useState({});
 
   const setValue = (name: string, value: any) => {

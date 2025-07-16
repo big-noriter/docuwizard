@@ -176,8 +176,8 @@ export default function ChatBot({ sessionId, onTemplateSelect, onDocumentGenerat
           
           <form onSubmit={handleSubmit} className="flex gap-2">
             <Input
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
+              value={inputValue || ''}
+              onChange={(e) => setInputValue(e.target.value || '')}
               placeholder="메시지를 입력하세요..."
               disabled={isTyping}
               className="flex-1"
