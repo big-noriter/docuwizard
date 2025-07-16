@@ -152,6 +152,49 @@ app.get('/api/documents/:userId', (req, res) => {
   res.json(userDocuments);
 });
 
+// 웹 검색 API
+app.post('/api/web-search', async (req, res) => {
+  try {
+    const { query, fieldId } = req.body;
+    
+    if (!query) {
+      return res.status(400).json({ error: '검색 쿼리가 필요합니다.' });
+    }
+
+    // GPT-4를 사용하여 웹 검색 결과 시뮬레이션 (실제 웹 검색 대신)
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: "당신은 시장 조사 전문가입니다. 주어진 키워드에 대해 최신 시장 동향, 통계, 업계 현황을 한국어로 제공해주세요. 구체적인 수치와 신뢰할 만한 정보를 포함하여 답변해주세요."
+        },
+        {
+          role: "user",
+          content: `"${query}"에 대한 최신 시장 조사 정보를 제공해주세요. 시장 규모, 동향, 주요 플레이어, 성장률 등의 정보를 포함해주세요.`
+        }
+      ],
+      max_tokens: 1000,
+      temperature: 0.3
+    });
+
+    const searchResult = {
+      query,
+      fieldId,
+      summary: completion.choices[0].message.content,
+      timestamp: new Date().toISOString()
+    };
+
+    res.json(searchResult);
+  } catch (error) {
+    console.error('웹 검색 오류:', error);
+    res.status(500).json({ 
+      error: '웹 검색 중 오류가 발생했습니다.',
+      details: error.message 
+    });
+  }
+});
+
 // 템플릿 API (임시)
 app.get('/api/templates', (req, res) => {
   const defaultTemplates = [

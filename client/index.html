@@ -311,6 +311,89 @@
       0%, 80%, 100% { transform: scale(0); }
       40% { transform: scale(1); }
     }
+    
+    .template-selector {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f0f9ff;
+      border-radius: 8px;
+      border-left: 4px solid #0ea5e9;
+    }
+    
+    .template-selector label {
+      display: block;
+      margin-bottom: 8px;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    
+    .template-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+    }
+    
+    .template-select:focus {
+      outline: none;
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+    
+    .field-wrapper {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    
+    .field-input {
+      flex: 1;
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    
+    .field-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .search-button {
+      background: #059669;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+      min-width: 70px;
+      height: fit-content;
+    }
+    
+    .search-button:hover {
+      background: #047857;
+    }
+    
+    .search-button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    
+    .generate-button:disabled,
+    .clear-button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -324,17 +407,88 @@
       const [input, setInput] = useState('');
       const [isLoading, setIsLoading] = useState(false);
       const [sessionId] = useState(() => 'session_' + Date.now());
-      const [businessData, setBusinessData] = useState({
-        businessName: '',
-        businessIdea: '',
-        targetCustomer: '',
-        marketSize: '',
-        revenueModel: '',
-        salesForecast: '',
-        funding: '',
-        teamStructure: '',
-        marketingStrategy: ''
-      });
+      const [selectedTemplate, setSelectedTemplate] = useState('business-proposal');
+      const [formData, setFormData] = useState({});
+      
+      const documentTemplates = {
+        'business-proposal': {
+          name: '사업제안서',
+          sections: [
+            { id: 'businessName', label: '사업명', type: 'text', placeholder: '사업명을 입력하세요' },
+            { id: 'businessIdea', label: '사업 아이디어', type: 'textarea', placeholder: '사업 아이디어를 설명하세요', rows: 3 },
+            { id: 'targetCustomer', label: '대상 고객', type: 'textarea', placeholder: '대상 고객층을 설명하세요', rows: 2, hasWebSearch: true },
+            { id: 'marketSize', label: '시장 규모', type: 'textarea', placeholder: '시장 규모와 경쟁 상황을 설명하세요', rows: 2, hasWebSearch: true },
+            { id: 'revenueModel', label: '수익 모델', type: 'textarea', placeholder: '수익 모델을 설명하세요', rows: 2 },
+            { id: 'salesForecast', label: '매출 전망', type: 'textarea', placeholder: '향후 3년간 매출 전망을 입력하세요', rows: 2 },
+            { id: 'funding', label: '필요 자금', type: 'textarea', placeholder: '초기 자금과 자금 조달 계획을 입력하세요', rows: 2 },
+            { id: 'teamStructure', label: '팀 구성', type: 'textarea', placeholder: '팀 구성과 역할 분담을 설명하세요', rows: 2 },
+            { id: 'marketingStrategy', label: '마케팅 전략', type: 'textarea', placeholder: '마케팅 전략을 설명하세요', rows: 2, hasWebSearch: true }
+          ]
+        },
+        'requirements-spec': {
+          name: '요구명세서',
+          sections: [
+            { id: 'projectName', label: '프로젝트명', type: 'text', placeholder: '프로젝트명을 입력하세요' },
+            { id: 'projectOverview', label: '프로젝트 개요', type: 'textarea', placeholder: '프로젝트의 목적과 배경을 설명하세요', rows: 3 },
+            { id: 'functionalReq', label: '기능 요구사항', type: 'textarea', placeholder: '필요한 기능들을 나열하세요', rows: 4 },
+            { id: 'nonFunctionalReq', label: '비기능 요구사항', type: 'textarea', placeholder: '성능, 보안, 사용성 등의 요구사항', rows: 3 },
+            { id: 'technicalStack', label: '기술 스택', type: 'textarea', placeholder: '사용할 기술과 도구들을 명시하세요', rows: 2, hasWebSearch: true },
+            { id: 'constraints', label: '제약사항', type: 'textarea', placeholder: '예산, 일정, 기술적 제약사항', rows: 2 },
+            { id: 'acceptance', label: '승인 기준', type: 'textarea', placeholder: '프로젝트 완료를 위한 승인 기준', rows: 2 }
+          ]
+        },
+        'flowchart': {
+          name: '플로우차트',
+          sections: [
+            { id: 'processName', label: '프로세스명', type: 'text', placeholder: '프로세스명을 입력하세요' },
+            { id: 'processGoal', label: '목적', type: 'textarea', placeholder: '프로세스의 목적을 설명하세요', rows: 2 },
+            { id: 'startCondition', label: '시작 조건', type: 'textarea', placeholder: '프로세스가 시작되는 조건', rows: 2 },
+            { id: 'processSteps', label: '단계별 설명', type: 'textarea', placeholder: '각 단계를 순서대로 설명하세요', rows: 4 },
+            { id: 'decisionPoints', label: '의사결정 지점', type: 'textarea', placeholder: '분기점과 결정 기준을 설명하세요', rows: 3 },
+            { id: 'endCondition', label: '종료 조건', type: 'textarea', placeholder: '프로세스가 끝나는 조건', rows: 2 },
+            { id: 'exceptions', label: '예외사항', type: 'textarea', placeholder: '예외 상황과 처리 방법', rows: 2 }
+          ]
+        },
+        'prd': {
+          name: 'PRD (제품 요구사항 문서)',
+          sections: [
+            { id: 'productName', label: '제품명', type: 'text', placeholder: '제품명을 입력하세요' },
+            { id: 'vision', label: '제품 비전', type: 'textarea', placeholder: '제품의 비전과 목표를 설명하세요', rows: 3 },
+            { id: 'targetUsers', label: '타겟 사용자', type: 'textarea', placeholder: '주요 사용자 그룹을 정의하세요', rows: 2, hasWebSearch: true },
+            { id: 'marketAnalysis', label: '시장 분석', type: 'textarea', placeholder: '시장 현황과 경쟁사 분석', rows: 3, hasWebSearch: true },
+            { id: 'coreFeatures', label: '핵심 기능', type: 'textarea', placeholder: '제품의 핵심 기능들을 나열하세요', rows: 4 },
+            { id: 'userStories', label: '사용자 스토리', type: 'textarea', placeholder: '주요 사용 시나리오를 설명하세요', rows: 4 },
+            { id: 'successMetrics', label: '성공 지표', type: 'textarea', placeholder: '제품 성공을 측정할 지표들', rows: 2 },
+            { id: 'timeline', label: '개발 일정', type: 'textarea', placeholder: '마일스톤과 일정을 설명하세요', rows: 3 }
+          ]
+        },
+        'readme': {
+          name: 'README.md',
+          sections: [
+            { id: 'projectTitle', label: '프로젝트명', type: 'text', placeholder: '프로젝트 제목을 입력하세요' },
+            { id: 'description', label: '프로젝트 설명', type: 'textarea', placeholder: '프로젝트의 목적과 기능을 설명하세요', rows: 3 },
+            { id: 'features', label: '주요 기능', type: 'textarea', placeholder: '주요 기능들을 나열하세요', rows: 3 },
+            { id: 'techStack', label: '기술 스택', type: 'textarea', placeholder: '사용된 기술과 도구들', rows: 2, hasWebSearch: true },
+            { id: 'installation', label: '설치 방법', type: 'textarea', placeholder: '설치 및 설정 방법을 설명하세요', rows: 3 },
+            { id: 'usage', label: '사용법', type: 'textarea', placeholder: '사용 방법과 예시를 설명하세요', rows: 3 },
+            { id: 'contributing', label: '기여 방법', type: 'textarea', placeholder: '프로젝트 기여 방법을 설명하세요', rows: 2 },
+            { id: 'license', label: '라이선스', type: 'text', placeholder: '라이선스 정보를 입력하세요' }
+          ]
+        },
+        'screen-design': {
+          name: '화면설계서',
+          sections: [
+            { id: 'screenName', label: '화면명', type: 'text', placeholder: '화면명을 입력하세요' },
+            { id: 'screenPurpose', label: '화면 목적', type: 'textarea', placeholder: '화면의 목적과 역할을 설명하세요', rows: 2 },
+            { id: 'userFlow', label: '사용자 흐름', type: 'textarea', placeholder: '사용자의 화면 진입과 이동 경로', rows: 3 },
+            { id: 'layoutStructure', label: '레이아웃 구조', type: 'textarea', placeholder: '화면의 전체적인 레이아웃을 설명하세요', rows: 3 },
+            { id: 'uiComponents', label: 'UI 컴포넌트', type: 'textarea', placeholder: '사용될 UI 요소들을 나열하세요', rows: 4 },
+            { id: 'interactions', label: '상호작용', type: 'textarea', placeholder: '버튼, 링크 등의 상호작용을 설명하세요', rows: 3 },
+            { id: 'responsiveDesign', label: '반응형 설계', type: 'textarea', placeholder: '모바일, 태블릿, 데스크톱 대응 방안', rows: 2 },
+            { id: 'accessibility', label: '접근성', type: 'textarea', placeholder: '접근성 고려사항을 설명하세요', rows: 2, hasWebSearch: true }
+          ]
+        }
+      };
       
       // 메시지 포맷팅 함수
       const formatMessage = (content) => {
@@ -400,34 +554,46 @@
         }
       };
 
-      const startBusinessProposal = () => {
-        setBusinessData({
-          businessName: '',
-          businessIdea: '',
-          targetCustomer: '',
-          marketSize: '',
-          revenueModel: '',
-          salesForecast: '',
-          funding: '',
-          teamStructure: '',
-          marketingStrategy: ''
-        });
+      const startNewDocument = () => {
+        setFormData({});
         setMessages([{
           role: 'assistant',
-          content: '새로운 사업계획서 작성을 시작합니다. 왼쪽 양식을 채우거나 여기서 질문해주세요.'
+          content: `새로운 ${documentTemplates[selectedTemplate].name} 작성을 시작합니다. 왼쪽 양식을 채우거나 여기서 질문해주세요.`
         }]);
       };
 
+      const handleTemplateChange = (templateId) => {
+        setSelectedTemplate(templateId);
+        setFormData({});
+        setMessages([{
+          role: 'assistant',
+          content: `${documentTemplates[templateId].name} 템플릿이 선택되었습니다. 왼쪽 양식을 채우거나 여기서 질문해주세요.`
+        }]);
+      };
+
+      const handleFieldChange = (fieldId, value) => {
+        setFormData(prev => ({
+          ...prev,
+          [fieldId]: value
+        }));
+      };
+
       const generateFromForm = async () => {
-        const filledFields = Object.entries(businessData).filter(([key, value]) => value.trim() !== '');
+        const currentTemplate = documentTemplates[selectedTemplate];
+        const filledFields = Object.entries(formData).filter(([key, value]) => value && value.trim() !== '');
+        
         if (filledFields.length === 0) {
           alert('최소 하나의 필드를 입력해주세요.');
           return;
         }
 
         setIsLoading(true);
-        const formData = filledFields.map(([key, value]) => `${getFieldLabel(key)}: ${value}`).join('\n\n');
-        const prompt = `다음 정보를 바탕으로 전문적인 사업계획서를 작성해주세요:\n\n${formData}`;
+        const formDataText = filledFields.map(([key, value]) => {
+          const field = currentTemplate.sections.find(s => s.id === key);
+          return `${field ? field.label : key}: ${value}`;
+        }).join('\n\n');
+        
+        const prompt = `다음 정보를 바탕으로 전문적인 ${currentTemplate.name}을(를) 작성해주세요:\n\n${formDataText}`;
 
         try {
           const response = await fetch('/api/chat', {
@@ -444,7 +610,7 @@
           if (response.ok) {
             const data = await response.json();
             setMessages(prev => [...prev, 
-              { role: 'user', content: '양식을 바탕으로 사업계획서를 생성해주세요.' },
+              { role: 'user', content: `양식을 바탕으로 ${currentTemplate.name}을(를) 생성해주세요.` },
               { role: 'assistant', content: data.message.content }
             ]);
           } else {
@@ -457,33 +623,49 @@
         }
       };
 
-      const clearForm = () => {
-        setBusinessData({
-          businessName: '',
-          businessIdea: '',
-          targetCustomer: '',
-          marketSize: '',
-          revenueModel: '',
-          salesForecast: '',
-          funding: '',
-          teamStructure: '',
-          marketingStrategy: ''
-        });
+      const performWebSearch = async (fieldId, query) => {
+        if (!query || query.trim() === '') {
+          alert('검색할 내용을 입력해주세요.');
+          return;
+        }
+
+        setIsLoading(true);
+        try {
+          const response = await fetch('/api/web-search', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              query: query,
+              fieldId: fieldId
+            })
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            // 검색 결과를 해당 필드에 추가
+            const currentValue = formData[fieldId] || '';
+            const newValue = currentValue + (currentValue ? '\n\n' : '') + 
+              `[웹 검색 결과]\n${data.summary}`;
+            handleFieldChange(fieldId, newValue);
+            
+            setMessages(prev => [...prev, 
+              { role: 'user', content: `"${query}"에 대한 웹 검색을 요청했습니다.` },
+              { role: 'assistant', content: `검색이 완료되었습니다. 관련 정보가 해당 필드에 추가되었습니다.\n\n검색 결과 요약:\n${data.summary}` }
+            ]);
+          } else {
+            alert('웹 검색 중 오류가 발생했습니다.');
+          }
+        } catch (error) {
+          alert('서버 연결 오류가 발생했습니다.');
+        } finally {
+          setIsLoading(false);
+        }
       };
 
-      const getFieldLabel = (key) => {
-        const labels = {
-          businessName: '사업명',
-          businessIdea: '사업 아이디어',
-          targetCustomer: '대상 고객',
-          marketSize: '시장 규모',
-          revenueModel: '수익 모델',
-          salesForecast: '매출 전망',
-          funding: '필요 자금',
-          teamStructure: '팀 구성',
-          marketingStrategy: '마케팅 전략'
-        };
-        return labels[key] || key;
+      const clearForm = () => {
+        setFormData({});
       };
       
       return (
@@ -497,119 +679,71 @@
             {/* 왼쪽 서류양식 패널 */}
             <div className="document-panel">
               <div className="document-header">
-                <h2>📋 사업계획서 양식</h2>
-                <button onClick={startBusinessProposal} className="start-button">
+                <h2>📋 문서 템플릿</h2>
+                <button onClick={startNewDocument} className="start-button">
                   새 문서 시작
                 </button>
               </div>
               
+              <div className="template-selector">
+                <label>문서 유형 선택:</label>
+                <select 
+                  value={selectedTemplate} 
+                  onChange={(e) => handleTemplateChange(e.target.value)}
+                  className="template-select"
+                >
+                  {Object.entries(documentTemplates).map(([key, template]) => (
+                    <option key={key} value={key}>{template.name}</option>
+                  ))}
+                </select>
+              </div>
+              
               <div className="document-form">
-                <div className="form-section">
-                  <h3>1. 사업 개요</h3>
-                  <div className="form-field">
-                    <label>사업명:</label>
-                    <input 
-                      type="text" 
-                      value={businessData.businessName || ''} 
-                      onChange={(e) => setBusinessData({...businessData, businessName: e.target.value})}
-                      placeholder="사업명을 입력하세요"
-                    />
+                {documentTemplates[selectedTemplate].sections.map((section, index) => (
+                  <div key={section.id} className="form-section">
+                    <h3>{index + 1}. {section.label}</h3>
+                    <div className="form-field">
+                      <div className="field-wrapper">
+                        {section.type === 'textarea' ? (
+                          <textarea 
+                            value={formData[section.id] || ''} 
+                            onChange={(e) => handleFieldChange(section.id, e.target.value)}
+                            placeholder={section.placeholder}
+                            rows={section.rows || 2}
+                            className="field-input"
+                          />
+                        ) : (
+                          <input 
+                            type="text" 
+                            value={formData[section.id] || ''} 
+                            onChange={(e) => handleFieldChange(section.id, e.target.value)}
+                            placeholder={section.placeholder}
+                            className="field-input"
+                          />
+                        )}
+                        
+                        {section.hasWebSearch && (
+                          <button 
+                            onClick={() => {
+                              const query = prompt(`"${section.label}"에 대해 검색할 키워드를 입력하세요:`);
+                              if (query) performWebSearch(section.id, query);
+                            }}
+                            className="search-button"
+                            disabled={isLoading}
+                          >
+                            🔍 웹검색
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div className="form-field">
-                    <label>사업 아이디어:</label>
-                    <textarea 
-                      value={businessData.businessIdea || ''} 
-                      onChange={(e) => setBusinessData({...businessData, businessIdea: e.target.value})}
-                      placeholder="사업 아이디어를 설명하세요"
-                      rows="3"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-section">
-                  <h3>2. 시장 분석</h3>
-                  <div className="form-field">
-                    <label>대상 고객:</label>
-                    <textarea 
-                      value={businessData.targetCustomer || ''} 
-                      onChange={(e) => setBusinessData({...businessData, targetCustomer: e.target.value})}
-                      placeholder="대상 고객층을 설명하세요"
-                      rows="2"
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>시장 규모:</label>
-                    <textarea 
-                      value={businessData.marketSize || ''} 
-                      onChange={(e) => setBusinessData({...businessData, marketSize: e.target.value})}
-                      placeholder="시장 규모와 경쟁 상황을 설명하세요"
-                      rows="2"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-section">
-                  <h3>3. 수익 모델</h3>
-                  <div className="form-field">
-                    <label>수익 구조:</label>
-                    <textarea 
-                      value={businessData.revenueModel || ''} 
-                      onChange={(e) => setBusinessData({...businessData, revenueModel: e.target.value})}
-                      placeholder="수익 모델을 설명하세요"
-                      rows="2"
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>매출 전망:</label>
-                    <textarea 
-                      value={businessData.salesForecast || ''} 
-                      onChange={(e) => setBusinessData({...businessData, salesForecast: e.target.value})}
-                      placeholder="향후 3년간 매출 전망을 입력하세요"
-                      rows="2"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-section">
-                  <h3>4. 운영 계획</h3>
-                  <div className="form-field">
-                    <label>필요 자금:</label>
-                    <textarea 
-                      value={businessData.funding || ''} 
-                      onChange={(e) => setBusinessData({...businessData, funding: e.target.value})}
-                      placeholder="초기 자금과 자금 조달 계획을 입력하세요"
-                      rows="2"
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>팀 구성:</label>
-                    <textarea 
-                      value={businessData.teamStructure || ''} 
-                      onChange={(e) => setBusinessData({...businessData, teamStructure: e.target.value})}
-                      placeholder="팀 구성과 역할 분담을 설명하세요"
-                      rows="2"
-                    />
-                  </div>
-                </div>
-
-                <div className="form-section">
-                  <h3>5. 마케팅 전략</h3>
-                  <div className="form-field">
-                    <label>마케팅 계획:</label>
-                    <textarea 
-                      value={businessData.marketingStrategy || ''} 
-                      onChange={(e) => setBusinessData({...businessData, marketingStrategy: e.target.value})}
-                      placeholder="마케팅 전략을 설명하세요"
-                      rows="2"
-                    />
-                  </div>
-                </div>
+                ))}
 
                 <div className="form-actions">
-                  <button onClick={generateFromForm} className="generate-button">
+                  <button onClick={generateFromForm} className="generate-button" disabled={isLoading}>
                     📄 문서 생성하기
                   </button>
-                  <button onClick={clearForm} className="clear-button">
+                  <button onClick={clearForm} className="clear-button" disabled={isLoading}>
                     🔄 초기화
                   </button>
                 </div>
