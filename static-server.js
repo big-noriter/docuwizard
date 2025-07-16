@@ -3,26 +3,26 @@ const path = require('path');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-// 정적 파일 서빙
-app.use(express.static(path.join(__dirname, 'client/dist')));
+console.log('🌐 정적 파일 서버 시작');
 
-// API 프록시 설정
+// API 프록시 - 백엔드 서버로 전달
 app.use('/api', createProxyMiddleware({
   target: 'http://localhost:5000',
   changeOrigin: true,
-  pathRewrite: {
-    '^/api': '/api'
-  }
+  logLevel: 'silent'
 }));
 
-// 모든 요청을 index.html로 리다이렉트 (SPA 지원)
+// 정적 파일 제공 - 빌드된 React 앱
+app.use(express.static(path.join(__dirname, 'client/dist')));
+
+// SPA 라우팅 지원 - 모든 요청을 index.html로 리다이렉트
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'client/dist/index.html'));
 });
 
-const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🌐 정적 서버가 포트 ${PORT}에서 실행 중입니다`);
-  console.log(`📱 브라우저에서 http://localhost:${PORT} 접속 가능`);
+  console.log(`✅ 서버 실행 완료: http://localhost:${PORT}`);
+  console.log(`🔗 외부 접속: http://0.0.0.0:${PORT}`);
 });

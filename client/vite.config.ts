@@ -5,9 +5,13 @@ import path from 'path'
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: '0.0.0.0',
+    host: true,
     port: 3000,
-    strictPort: false
+    strictPort: true,
+    allowedHosts: [
+      'f875796d-e99b-4669-9598-5785a21ca364-00-1rr5x48f49djl.picard.replit.dev',
+      '.replit.dev'
+    ]
   },
   resolve: {
     alias: {

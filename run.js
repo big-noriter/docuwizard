@@ -1,65 +1,51 @@
-#!/usr/bin/env node
-
+const express = require('express');
 const { spawn } = require('child_process');
 const path = require('path');
 
-console.log('🚀 Starting GPT-4 Document Platform...');
+const app = express();
+const PORT = 3000;
 
-// Kill existing processes
-const killExisting = () => {
-  try {
-    spawn('pkill', ['-f', 'node.*server'], { stdio: 'ignore' });
-    spawn('pkill', ['-f', 'vite'], { stdio: 'ignore' });
-  } catch (error) {
-    // Ignore errors
-  }
-};
+console.log('🚀 통합 애플리케이션 시작');
 
-killExisting();
+// 백엔드 서버 시작 (포트 5000)
+const backendServer = spawn('node', ['server.mjs'], {
+  stdio: 'inherit',
+  env: { ...process.env, PORT: '5000' }
+});
 
+// 잠시 대기 후 프론트엔드 설정
 setTimeout(() => {
-  console.log('📊 Starting backend server...');
+  console.log('🌐 프론트엔드 서버 설정 중...');
   
-  // Start backend server
-  const server = spawn('node', ['server.mjs'], {
-    stdio: 'inherit',
-    env: { ...process.env, PORT: '5000' }
+  // API 프록시 미들웨어 설정
+  app.use('/api', (req, res) => {
+    const { createProxyMiddleware } = require('http-proxy-middleware');
+    const proxy = createProxyMiddleware({
+      target: 'http://localhost:5000',
+      changeOrigin: true,
+      logLevel: 'silent'
+    });
+    proxy(req, res);
   });
 
-  setTimeout(() => {
-    console.log('🌐 Starting frontend client...');
-    
-    // Start frontend client
-    const client = spawn('npx', ['vite', '--port', '3000', '--host', '0.0.0.0'], {
-      stdio: 'inherit',
-      cwd: path.join(process.cwd(), 'client'),
-      env: { 
-        ...process.env,
-        VITE_API_URL: 'http://localhost:5000'
-      }
-    });
+  // 정적 파일 제공
+  app.use(express.static(path.join(__dirname, 'client')));
 
-    // Handle shutdown
-    const cleanup = () => {
-      console.log('\nShutting down...');
-      server.kill('SIGTERM');
-      client.kill('SIGTERM');
-      process.exit(0);
-    };
+  // SPA 라우팅 지원
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'client/index.html'));
+  });
 
-    process.on('SIGINT', cleanup);
-    process.on('SIGTERM', cleanup);
-    
-    server.on('close', () => {
-      console.log('Backend server stopped');
-      client.kill('SIGTERM');
-    });
-    
-    client.on('close', () => {
-      console.log('Frontend client stopped');
-      server.kill('SIGTERM');
-    });
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`✅ 프론트엔드 서버 실행: http://localhost:${PORT}`);
+    console.log(`🌐 외부 접속: http://0.0.0.0:${PORT}`);
+  });
 
-  }, 3000);
+}, 3000);
 
-}, 1000);
+// 종료 처리
+process.on('SIGINT', () => {
+  console.log('\n애플리케이션 종료 중...');
+  backendServer.kill('SIGTERM');
+  process.exit(0);
+});
