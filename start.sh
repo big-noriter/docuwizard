@@ -1,20 +1,34 @@
 #!/bin/bash
+echo "🚀 GPT 문서 생성 플랫폼 시작"
 
-echo "🚀 GPT-4 문서 생성 플랫폼 시작 중..."
-
-# 기존 프로세스 정리
-pkill -f "node server.mjs" 2>/dev/null || true
+# 기존 프로세스 종료
+pkill -f "node.*server" 2>/dev/null || true
 pkill -f "vite" 2>/dev/null || true
 
+# 백엔드 서버 시작
+echo "📊 백엔드 API 서버 시작 (포트 5000)"
+node server.mjs &
+SERVER_PID=$!
+
 # 잠시 대기
-sleep 2
+sleep 3
 
-echo "📊 서버와 클라이언트를 동시에 시작합니다..."
+# 프론트엔드 서버 시작
+echo "🌐 프론트엔드 서버 시작 (포트 3000)"
+cd client && npx vite --host 0.0.0.0 --port 3000 &
+CLIENT_PID=$!
 
-# 서버와 클라이언트를 동시에 실행
-npx concurrently \
-  --kill-others \
-  --names "server,client" \
-  --prefix-colors "blue,green" \
-  "node server.mjs" \
-  "cd client && npx vite --port 3000 --host 0.0.0.0"
+# 종료 핸들러
+cleanup() {
+    echo "서버 종료 중..."
+    kill $SERVER_PID $CLIENT_PID 2>/dev/null
+    exit 0
+}
+
+trap cleanup SIGINT SIGTERM
+
+echo "✅ 서버 실행 완료"
+echo "🌐 브라우저에서 접속: http://localhost:3000"
+
+# 서버 유지
+wait
