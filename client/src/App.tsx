@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Route, Switch } from 'wouter';
 import { queryClient } from '@/lib/queryClient';
 import Home from '@/pages/Home';
+import { Toaster } from '@/hooks/use-toast';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
             </div>
           </Route>
         </Switch>
+        <Toaster />
       </div>
     </QueryClientProvider>
   );
