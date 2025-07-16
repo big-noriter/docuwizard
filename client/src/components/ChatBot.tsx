@@ -62,8 +62,8 @@ export default function ChatBot({ sessionId, onTemplateSelect }: ChatBotProps) {
             ? 'bg-primary text-primary-foreground ml-auto' 
             : 'bg-card border'
         )}>
-          <div className="text-sm">
-            <ReactMarkdown className="prose prose-sm max-w-none" components={{}}>
+          <div className="text-sm prose prose-sm max-w-none">
+            <ReactMarkdown components={{}}>
               {message.content}
             </ReactMarkdown>
           </div>

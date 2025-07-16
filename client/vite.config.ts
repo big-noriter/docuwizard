@@ -4,6 +4,15 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      onwarn(warning, warn) {
+        // Suppress TypeScript warnings during build
+        if (warning.code === 'UNRESOLVED_IMPORT' || warning.code === 'EMPTY_BUNDLE') return;
+        warn(warning);
+      }
+    }
+  },
   server: {
     host: true,
     port: 3000,

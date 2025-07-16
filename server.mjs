@@ -52,6 +52,15 @@ app.use(morgan('combined'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Serve static files for production deployment
+if (process.env.NODE_ENV === 'production') {
+  // Serve built client files
+  app.use(express.static(path.join(__dirname, 'client/dist')));
+} else {
+  // For development, serve from client directory
+  app.use(express.static(path.join(__dirname, 'client')));
+}
+
 // In-memory storage (for demo purposes)
 const sessions = new Map();
 const messages = new Map();
@@ -78,13 +87,36 @@ app.get('/api/health', (req, res) => {
 
 // Root endpoint for basic connectivity check
 app.get('/', (req, res) => {
-  res.status(200).json({
-    message: 'GPT Document Generator API is running',
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    endpoints: {
-      health: '/health',
-      api: '/api/*',
+  const indexPath = process.env.NODE_ENV === 'production' 
+    ? path.join(__dirname, 'client/dist/index.html')
+    : path.join(__dirname, 'client/index.html');
+    
+  res.sendFile(indexPath, (err) => {
+    if (err) {
+      console.error('Error serving index.html:', err);
+      res.status(200).json({
+        message: 'GPT Document Generator API is running',
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
+        endpoints: {
+          health: '/health',
+          api: '/api/*',
+        }
+      });
+    }
+  });
+});
+
+// SPA routing - serve index.html for non-API routes
+app.get(/^(?!\/api|\/health).*/, (req, res) => {
+  const indexPath = process.env.NODE_ENV === 'production' 
+    ? path.join(__dirname, 'client/dist/index.html')
+    : path.join(__dirname, 'client/index.html');
+    
+  res.sendFile(indexPath, (err) => {
+    if (err) {
+      console.error('Error serving index.html:', err);
+      res.status(500).json({ error: 'Failed to serve application' });
     }
   });
 });

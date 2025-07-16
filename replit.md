@@ -47,7 +47,14 @@ Preferred communication style: Simple, everyday language.
 - 2025-01-16: React 18 호환성 및 API 연동 문제 해결
   - React 18 createRoot API 적용 (ReactDOM.render deprecated 해결)
   - CORS 설정 개선 (Replit 도메인 추가)
-  - API 엔드포인트 통일 (/api/chat)
+  - API 연동 완료
+- 2025-01-16: 배포 준비 및 프로덕션 환경 구성
+  ✓ 배포용 진입점 파일 수정 (index.js → server.mjs 직접 실행)
+  ✓ 프로덕션 서버 설정 완료 (포트 3000, health check 포함)
+  ✓ 클라이언트 빌드 프로세스 완료 (client/dist 생성)
+  ✓ 정적 파일 서빙 설정 추가
+  ✓ SPA 라우팅 지원 구현
+  ✓ 에러 처리 및 로깅 개선엔드포인트 통일 (/api/chat)
   - favicon 404 에러 해결
   - 통합 서버 스크립트 완성 (index.js)
 - 2025-01-16: 답변 가독성 대폭 개선 및 README.md 작성
