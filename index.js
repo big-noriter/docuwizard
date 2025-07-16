@@ -21,38 +21,38 @@ killProcesses();
 setTimeout(() => {
   console.log('📊 서버와 클라이언트를 동시에 시작합니다...');
   
-  // concurrently 실행
-  const concurrently = spawn('npx', [
-    'concurrently',
-    '--kill-others',
-    '--names', 'server,client',
-    '--prefix-colors', 'blue,green',
-    'node server.mjs',
-    'cd client && npx vite --port 3000 --host 0.0.0.0'
-  ], {
+  // 먼저 서버 시작
+  const server = spawn('node', ['server.mjs'], {
     stdio: 'inherit',
-    cwd: process.cwd()
+    cwd: process.cwd(),
+    env: { ...process.env, PORT: '5000' }
   });
 
-  concurrently.on('close', (code) => {
-    console.log(`프로세스가 종료되었습니다. 코드: ${code}`);
-  });
+  // 잠시 후 클라이언트 시작
+  setTimeout(() => {
+    const client = spawn('npx', ['vite'], {
+      stdio: 'inherit',
+      cwd: path.join(process.cwd(), 'client'),
+      env: { 
+        ...process.env, 
+        PORT: '3000',
+        VITE_API_URL: 'http://localhost:5000'
+      }
+    });
 
-  concurrently.on('error', (error) => {
-    console.error('프로세스 실행 오류:', error);
-  });
+    // 프로세스 종료 신호 처리
+    const cleanup = () => {
+      console.log('\n애플리케이션을 종료합니다...');
+      server.kill('SIGTERM');
+      client.kill('SIGTERM');
+      process.exit(0);
+    };
 
-  // 프로세스 종료 신호 처리
-  process.on('SIGINT', () => {
-    console.log('\n애플리케이션을 종료합니다...');
-    concurrently.kill('SIGINT');
-    process.exit(0);
-  });
-
-  process.on('SIGTERM', () => {
-    console.log('\n애플리케이션을 종료합니다...');
-    concurrently.kill('SIGTERM');
-    process.exit(0);
-  });
+    server.on('close', cleanup);
+    client.on('close', cleanup);
+    
+    process.on('SIGINT', cleanup);
+    process.on('SIGTERM', cleanup);
+  }, 2000);
 
 }, 1000);

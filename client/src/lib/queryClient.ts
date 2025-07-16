@@ -13,9 +13,13 @@ export const queryClient = new QueryClient({
   },
 });
 
+// API base URL
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 // Default fetcher for react-query
 export const defaultFetcher = async (url: string, options?: RequestInit) => {
-  const response = await fetch(url, {
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url}`;
+  const response = await fetch(fullUrl, {
     headers: {
       'Content-Type': 'application/json',
       ...options?.headers,
@@ -32,7 +36,8 @@ export const defaultFetcher = async (url: string, options?: RequestInit) => {
 
 // API request helper for mutations
 export const apiRequest = async (url: string, options?: RequestInit) => {
-  const response = await fetch(url, {
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url}`;
+  const response = await fetch(fullUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

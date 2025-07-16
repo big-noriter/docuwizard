@@ -176,7 +176,7 @@ app.get('/api/templates', (req, res) => {
 
 const httpServer = createServer(app);
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`🤖 GPT-4 integration ready`);
   console.log(`📊 API endpoints available at http://localhost:${PORT}/api`);
