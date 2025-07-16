@@ -13,7 +13,10 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 // 미들웨어 설정
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+  origin: ['http://localhost:3000', 'https://f875796d-e99b-4669-9598-5785a21ca364-00-1rr5x48f49djl.picard.replit.dev'],
+  credentials: true
+}));
 app.use(morgan('combined'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -54,7 +57,7 @@ app.get('/api/chat/sessions/:sessionId/messages', (req, res) => {
   res.json(sessionMessages);
 });
 
-app.post('/api/chat/message', async (req, res) => {
+app.post('/api/chat', async (req, res) => {
   try {
     const { sessionId, message } = req.body;
     

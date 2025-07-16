@@ -44,6 +44,12 @@ Preferred communication style: Simple, everyday language.
   - 백엔드/프론트엔드 안정적 실행 환경 구축
   - GPT-4 연동 테스트 완료 (사업계획서 생성 예시 확인)
   - 웹 애플리케이션 정상 접속 가능
+- 2025-01-16: React 18 호환성 및 API 연동 문제 해결
+  - React 18 createRoot API 적용 (ReactDOM.render deprecated 해결)
+  - CORS 설정 개선 (Replit 도메인 추가)
+  - API 엔드포인트 통일 (/api/chat)
+  - favicon 404 에러 해결
+  - 통합 서버 스크립트 완성 (index.js)
 
 ## Deployment Strategy
 Replit을 사용한 배포, 현재 개발 환경에서 서버/클라이언트 동시 실행

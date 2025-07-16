@@ -1,0 +1,118 @@
+좋아요. 위 에러 메시지 3개를 각각 분석하고, 해결책을 한 번에 정리해 드릴게요.
+
+---
+
+## ❗에러 요약 및 해결
+
+| 번호 | 에러 메시지 요약             | 원인                                      | 해결방법                             |
+| -- | --------------------- | --------------------------------------- | -------------------------------- |
+| 1  | `favicon.ico 404`     | 브라우저가 자동으로 favicon 요청 → 파일 없음           | 무시 가능하거나 `public/favicon.ico` 추가 |
+| 2  | `CORS policy blocked` | 프론트엔드(3002) → 백엔드(3001) 호출 시 CORS 설정 누락 | 백엔드에 CORS 허용 추가                  |
+| 3  | `net::ERR_FAILED`     | 위 CORS 문제로 실제 API 호출 실패                 | 2번 해결하면 같이 해결됨                   |
+
+---
+
+## ✅ 해결 1: `favicon.ico:1 404`
+
+### 원인
+
+* 브라우저가 기본적으로 `/favicon.ico` 요청을 보내는데, 해당 파일이 없어서 생기는 **무해한 에러**입니다.
+
+### 해결 방법
+
+* 아래 위치에 파비콘 파일을 추가하면 해결됩니다:
+
+```
+/public/favicon.ico
+```
+
+또는 `index.html`에 직접 아이콘 링크:
+
+```html
+<link rel="icon" type="image/png" href="/favicon.png" />
+```
+
+---
+
+## ✅ 해결 2: CORS 에러 (`Access-Control-Allow-Origin` 없음)
+
+### 원인
+
+* 프론트가 `http://localhost:3002` 에서 실행 중이고,
+* 백엔드가 `http://localhost:3001` 에서 API를 제공 중인데,
+* 백엔드에서 **CORS 설정을 안 해줌**.
+
+---
+
+## 🛠 해결 방법: 백엔드에 CORS 설정 추가
+
+### 📦 Node.js (Express) 기반인 경우
+
+```bash
+npm install cors
+```
+
+```js
+// backend/index.js 또는 app.js
+const express = require('express');
+const cors = require('cors');
+
+const app = express();
+
+app.use(cors({
+  origin: 'http://localhost:3002', // 프론트 주소
+  credentials: true // 쿠키나 인증 포함시 true
+}));
+
+// 또는 완전 허용: app.use(cors())
+```
+
+---
+
+### 📦 FastAPI 기반인 경우
+
+```bash
+pip install fastapi[all]
+```
+
+```python
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+
+origins = [
+    "http://localhost:3002",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+---
+
+## ✅ 해결 3: `net::ERR_FAILED`
+
+이건 **CORS 에러로 인해 fetch 요청 자체가 막혀서 발생**하는 후속 에러입니다.
+위 2번의 CORS 문제를 해결하면 자동 해결됩니다.
+
+---
+
+## 🎯 정리: 개발 환경 구성 시 주의사항
+
+| 구성 요소 | 포인트                                               |
+| ----- | ------------------------------------------------- |
+| 프론트   | `localhost:3002`에서 Vite, React 등 실행               |
+| 백엔드   | `localhost:3001`에서 Express 또는 FastAPI 등 API 서버 실행 |
+| 공통    | 백엔드에 CORS 허용 설정 필수 (`origin` = 프론트 주소)            |
+| 기타    | favicon 없을 경우 무시 가능 또는 `/public/favicon.ico` 생성   |
+
+---
+
+필요하면 CORS 자동 허용 미들웨어, 백엔드/프론트 CORS 테스트 코드 예제도 드릴게요.
+사용 중인 백엔드가 `Express`, `FastAPI`, `NestJS` 등 어떤 프레임워크인지 알려주시면 딱 맞게 구성해드릴게요!
