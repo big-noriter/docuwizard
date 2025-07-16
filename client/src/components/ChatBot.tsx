@@ -13,10 +13,10 @@ interface ChatBotProps {
   onDocumentGenerate?: (sessionId: string, templateId: string) => void;
 }
 
-export default function ChatBot({ sessionId, onTemplateSelect, onDocumentGenerate }: ChatBotProps) {
+export default function ChatBot({ sessionId, onTemplateSelect }: ChatBotProps) {
   const [inputValue, setInputValue] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { messages, isLoading, isTyping, sendMessage, isError, error } = useChat(sessionId);
+  const { messages, isTyping, sendMessage, isError, error } = useChat(sessionId);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -63,7 +63,7 @@ export default function ChatBot({ sessionId, onTemplateSelect, onDocumentGenerat
             : 'bg-card border'
         )}>
           <div className="text-sm">
-            <ReactMarkdown className="prose prose-sm max-w-none">
+            <ReactMarkdown className="prose prose-sm max-w-none" components={{}}>
               {message.content}
             </ReactMarkdown>
           </div>
