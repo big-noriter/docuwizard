@@ -9,6 +9,7 @@ export default defineConfig({
     port: 3000,
     strictPort: true,
     allowedHosts: 'all',
+    disableHostCheck: true,
     headers: {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',

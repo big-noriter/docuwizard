@@ -39,6 +39,11 @@ Preferred communication style: Simple, everyday language.
   - ChatBot 입력 필드 안전한 값 처리 구현
   - DocumentViewer select 요소 controlled 상태 보장
   - 모든 form 입력 컴포넌트에 안전한 기본값 설정
+- 2025-01-16: 호스트 차단 문제 해결 및 서버 실행 완료
+  - Vite 개발 서버 호스트 설정 개선
+  - 백엔드/프론트엔드 안정적 실행 환경 구축
+  - GPT-4 연동 테스트 완료 (사업계획서 생성 예시 확인)
+  - 웹 애플리케이션 정상 접속 가능
 
 ## Deployment Strategy
 Replit을 사용한 배포, 현재 개발 환경에서 서버/클라이언트 동시 실행
