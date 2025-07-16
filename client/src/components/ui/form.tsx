@@ -34,10 +34,11 @@ interface FormFieldProps {
 }
 
 export function FormField({ label, name, type = 'text', placeholder, required, className = "" }: FormFieldProps) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState<string>('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setValue(e.target.value || '');
+    const newValue = e.target.value ?? '';
+    setValue(newValue);
   };
 
   return (
@@ -50,7 +51,7 @@ export function FormField({ label, name, type = 'text', placeholder, required, c
         <Textarea
           id={name}
           name={name}
-          value={value || ''}
+          value={value}
           onChange={handleChange}
           placeholder={placeholder}
           required={required}
@@ -60,7 +61,7 @@ export function FormField({ label, name, type = 'text', placeholder, required, c
           id={name}
           name={name}
           type={type}
-          value={value || ''}
+          value={value}
           onChange={handleChange}
           placeholder={placeholder}
           required={required}
@@ -71,9 +72,9 @@ export function FormField({ label, name, type = 'text', placeholder, required, c
 }
 
 // useForm hook for compatibility
-export function useForm(defaultValues: any = {}) {
-  const [values, setValues] = useState(defaultValues || {});
-  const [errors, setErrors] = useState({});
+export function useForm(defaultValues: Record<string, any> = {}) {
+  const [values, setValues] = useState<Record<string, any>>(defaultValues || {});
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const setValue = (name: string, value: any) => {
     setValues(prev => ({ ...prev, [name]: value }));

@@ -70,8 +70,8 @@ export default function DocumentViewer({ documentId, onBack }: DocumentViewerPro
           
           <div className="flex items-center gap-2">
             <select
-              value={exportFormat}
-              onChange={(e) => setExportFormat(e.target.value as any)}
+              value={exportFormat || 'pdf'}
+              onChange={(e) => setExportFormat(e.target.value as 'pdf' | 'html' | 'notion')}
               className="px-3 py-1 border rounded-md text-sm"
             >
               <option value="pdf">PDF</option>

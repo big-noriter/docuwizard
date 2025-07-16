@@ -34,6 +34,11 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 - 2025-01-16: 프로젝트 초기 구조 완성, 데이터베이스 스키마 설계, 기본 컴포넌트 구현
 - 백엔드/프론트엔드 기본 구조 생성, API 키 환경변수 설정 완료
+- 2025-01-16: React controlled/uncontrolled 컴포넌트 문제 해결
+  - FormField 컴포넌트 상태 관리 개선 (TypeScript 타입 추가)
+  - ChatBot 입력 필드 안전한 값 처리 구현
+  - DocumentViewer select 요소 controlled 상태 보장
+  - 모든 form 입력 컴포넌트에 안전한 기본값 설정
 
 ## Deployment Strategy
 Replit을 사용한 배포, 현재 개발 환경에서 서버/클라이언트 동시 실행
