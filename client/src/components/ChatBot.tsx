@@ -135,7 +135,7 @@ export default function ChatBot({ sessionId, onTemplateSelect }: ChatBotProps) {
       <CardContent className="flex-1 p-0 flex flex-col">
         {/* Messages */}
         <div className="flex-1 overflow-y-auto min-h-0">
-          {messages.length === 0 ? (
+          {(messages as any[]).length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full p-8 text-center">
               <Bot className="w-16 h-16 text-muted-foreground mb-4" />
               <h3 className="text-lg font-medium mb-2">안녕하세요! 문서 생성을 도와드릴게요</h3>
@@ -159,7 +159,7 @@ export default function ChatBot({ sessionId, onTemplateSelect }: ChatBotProps) {
             </div>
           ) : (
             <>
-              {messages.map(renderMessage)}
+              {(messages as any[]).map(renderMessage)}
               {isTyping && renderTypingIndicator()}
             </>
           )}

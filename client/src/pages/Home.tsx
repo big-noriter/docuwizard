@@ -32,10 +32,12 @@ export default function Home() {
   const handleNewChat = async () => {
     if (!userId) return;
     
-    const newSession = await createSession(`새 채팅 - ${new Date().toLocaleString()}`);
-    if (newSession) {
-      setCurrentSessionId(newSession.id);
+    try {
+      const newSession = await createSession(`새 채팅 - ${new Date().toLocaleString()}`);
+      setCurrentSessionId((newSession as any)?.id || '');
       setCurrentView('chat');
+    } catch (error) {
+      console.error('Failed to create session:', error);
     }
   };
 
@@ -78,7 +80,7 @@ export default function Home() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">총 채팅 세션</p>
-                <p className="text-2xl font-bold">{sessions.length}</p>
+                <p className="text-2xl font-bold">{(sessions as any[]).length}</p>
               </div>
               <MessageSquare className="w-8 h-8 text-primary" />
             </div>
@@ -90,7 +92,7 @@ export default function Home() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">생성된 문서</p>
-                <p className="text-2xl font-bold">{documents.length}</p>
+                <p className="text-2xl font-bold">{(documents as any[]).length}</p>
               </div>
               <FileText className="w-8 h-8 text-primary" />
             </div>
@@ -103,7 +105,7 @@ export default function Home() {
               <div>
                 <p className="text-sm text-muted-foreground">완료된 문서</p>
                 <p className="text-2xl font-bold">
-                  {documents.filter(d => d.status === 'completed').length}
+                  {(documents as any[]).filter(d => d.status === 'completed').length}
                 </p>
               </div>
               <TrendingUp className="w-8 h-8 text-primary" />
@@ -121,7 +123,7 @@ export default function Home() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {sessions.length === 0 ? (
+          {(sessions as any[]).length === 0 ? (
             <div className="text-center py-8">
               <MessageSquare className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground">아직 채팅 세션이 없습니다</p>
@@ -131,7 +133,7 @@ export default function Home() {
             </div>
           ) : (
             <div className="space-y-2">
-              {sessions.slice(0, 5).map((session) => (
+              {(sessions as any[]).slice(0, 5).map((session) => (
                 <div
                   key={session.id}
                   className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer"
@@ -165,7 +167,7 @@ export default function Home() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {documents.length === 0 ? (
+          {(documents as any[]).length === 0 ? (
             <div className="text-center py-8">
               <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground">아직 생성된 문서가 없습니다</p>
@@ -175,7 +177,7 @@ export default function Home() {
             </div>
           ) : (
             <div className="space-y-2">
-              {documents.slice(0, 5).map((document) => (
+              {(documents as any[]).slice(0, 5).map((document) => (
                 <div
                   key={document.id}
                   className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 cursor-pointer"

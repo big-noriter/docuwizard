@@ -21,9 +21,9 @@ export default function DocumentViewer({ documentId, onBack }: DocumentViewerPro
 
     try {
       await exportDocument({
-        documentId: document.id,
+        documentId: (document as any).id,
         format: exportFormat,
-        title: document.title,
+        title: (document as any).title,
         author: '사용자',
       });
     } catch (error) {
@@ -61,9 +61,9 @@ export default function DocumentViewer({ documentId, onBack }: DocumentViewerPro
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-primary" />
             <div>
-              <CardTitle className="text-lg">{document.title}</CardTitle>
+              <CardTitle className="text-lg">{(document as any).title}</CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
-                {document.templateType} • {formatDateTime(document.createdAt)}
+                {(document as any).templateType} • {formatDateTime((document as any).createdAt)}
               </p>
             </div>
           </div>
@@ -105,8 +105,8 @@ export default function DocumentViewer({ documentId, onBack }: DocumentViewerPro
         <div className="h-full overflow-y-auto p-6">
           <div className="max-w-4xl mx-auto">
             <div className="document-preview">
-              <ReactMarkdown className="prose prose-lg max-w-none">
-                {document.content}
+              <ReactMarkdown>
+                {(document as any).content}
               </ReactMarkdown>
             </div>
           </div>

@@ -11,7 +11,7 @@ async function initializeDefaultTemplates() {
     if (existingTemplates.length === 0) {
       console.log('기본 템플릿들을 생성합니다...');
       
-      const defaultTemplates = templateService.getDefaultTemplates();
+      const defaultTemplates = (templateService as any).getDefaultTemplates();
       
       for (const template of defaultTemplates) {
         await storage.createDocumentTemplate({

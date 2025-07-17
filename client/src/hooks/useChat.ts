@@ -30,7 +30,7 @@ export const useChat = (sessionId: string) => {
   const sendMessageMutation = useMutation({
     mutationFn: async ({ sessionId, message }: SendMessageRequest): Promise<ChatResponse> => {
       setIsTyping(true);
-      const response = await apiRequest('/api/chat/message', {
+      const response = await apiRequest('/api/chat', {
         method: 'POST',
         body: JSON.stringify({ sessionId, message }),
       });

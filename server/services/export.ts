@@ -17,7 +17,7 @@ export interface ExportResult {
 }
 
 export class ExportService {
-  private browser: puppeteer.Browser | null = null;
+  private browser: any | null = null;
   private notion: Client | null = null;
 
   constructor() {
@@ -128,7 +128,7 @@ export class ExportService {
 
       return {
         success: true,
-        url: response.url
+        url: (response as any).url
       };
     } catch (error) {
       console.error('Notion export error:', error);

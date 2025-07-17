@@ -269,6 +269,7 @@ httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`🔌 API endpoints available at: http://localhost:${PORT}/api`);
   console.log(`❤️  Health check: http://localhost:${PORT}/health`);
   console.log(`🤖 OpenAI integration: ${openai ? '✅ Ready' : '⚠️  Not configured'}`);
+  console.log(`✅ Server ready for deployment - Health checks available`);
 });
 
 export default app;

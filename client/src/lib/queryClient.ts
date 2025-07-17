@@ -13,8 +13,8 @@ export const queryClient = new QueryClient({
   },
 });
 
-// API base URL
-const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:5000';
+// API base URL - Using same port for dev and production
+const API_BASE = (import.meta as any).env?.VITE_API_URL || '';
 
 // Default fetcher for react-query
 export const defaultFetcher = async (url: string, options?: RequestInit) => {

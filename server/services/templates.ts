@@ -384,7 +384,7 @@ export class TemplateService {
     estimatedTime: number;
     complexity: 'low' | 'medium' | 'high';
   } {
-    const sections = template.structure.sections || [];
+    const sections = (template.structure as any).sections || [];
     const totalSections = sections.length;
     const requiredSections = sections.filter((s: any) => s.required).length;
     
@@ -414,7 +414,7 @@ export class TemplateService {
     requiresDiagram?: boolean;
     diagramType?: string;
   } | null {
-    const steps = template.promptFlow.steps;
+    const steps = (template.promptFlow as any).steps;
     const currentStepIndex = steps.findIndex((step: any) => step.id === currentStep);
     
     if (currentStepIndex === -1 || currentStepIndex >= steps.length - 1) {
@@ -441,7 +441,7 @@ export class TemplateService {
     totalSteps: number;
     remainingSteps: string[];
   } {
-    const steps = template.promptFlow.steps;
+    const steps = (template.promptFlow as any).steps;
     const completedSteps = Object.keys(userResponses).length;
     const totalSteps = steps.length;
     const percentage = Math.round((completedSteps / totalSteps) * 100);

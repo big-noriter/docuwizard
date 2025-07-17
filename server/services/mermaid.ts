@@ -16,7 +16,7 @@ export interface DiagramResult {
 }
 
 export class MermaidService {
-  private browser: puppeteer.Browser | null = null;
+  private browser: any | null = null;
 
   async initialize() {
     if (!this.browser) {

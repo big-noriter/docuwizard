@@ -1,4 +1,4 @@
-import { web_search } from "@/utils/webSearch"; // 이 부분은 실제 웹 검색 API에 따라 조정 필요
+// import { web_search } from "@/utils/webSearch"; // 웹 검색 API는 현재 비활성화됨
 
 export interface SearchResult {
   title: string;

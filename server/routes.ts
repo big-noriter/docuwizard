@@ -22,7 +22,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/chat/sessions", async (req, res) => {
     try {
       const validatedData = insertChatSessionSchema.parse(req.body);
-      const session = await storage.createChatSession(validatedData);
+      const sessionData = {
+        ...validatedData,
+        id: `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      const session = await storage.createChatSession(sessionData);
       res.json(session);
     } catch (error) {
       console.error("Error creating chat session:", error);
@@ -59,9 +65,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // 사용자 메시지 저장
       const userMessage = await storage.createChatMessage({
+        id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         sessionId,
         role: "user",
-        content: message
+        content: message,
+        createdAt: new Date()
       });
 
       // 이전 대화 내역 조회
@@ -78,9 +86,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (gptResponse.needsSearch) {
         const searchResults = await webSearchService.searchAndProcess(message);
         await storage.createSearchResult({
+          id: `search_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
           sessionId,
           query: message,
-          results: searchResults
+          results: searchResults,
+          createdAt: new Date()
         });
       }
 
@@ -104,10 +114,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // 어시스턴트 응답 저장
       const assistantMessage = await storage.createChatMessage({
+        id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         sessionId,
         role: "assistant",
         content: gptResponse.content,
-        metadata: gptResponse.metadata
+        metadata: gptResponse.metadata,
+        createdAt: new Date()
       });
 
       res.json({
@@ -170,12 +182,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // 문서 저장
       const document = await storage.createDocument({
+        id: `doc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         userId: req.body.userId,
         sessionId,
-        title: `${template.name} - ${new Date().toLocaleDateString()}`,
+        title: `${(template as any).name} - ${new Date().toLocaleDateString()}`,
         content: documentContent,
-        templateType: template.name,
-        status: "completed"
+        templateType: (template as any).name,
+        status: "completed",
+        createdAt: new Date(),
+        updatedAt: new Date()
       });
 
       res.json(document);
@@ -324,7 +339,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // 템플릿 초기화 (개발용)
   app.post("/api/admin/init-templates", async (req, res) => {
     try {
-      const defaultTemplates = templateService.getDefaultTemplates();
+      const defaultTemplates = (templateService as any).getDefaultTemplates();
       
       for (const template of defaultTemplates) {
         await storage.createDocumentTemplate(template);

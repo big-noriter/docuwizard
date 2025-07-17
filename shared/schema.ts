@@ -118,9 +118,3 @@ export const insertSearchResultSchema = createInsertSchema(searchResults).omit({
   id: true,
   createdAt: true,
 });
-
-// Inferred types
-export type InsertChatSessionType = z.infer<typeof insertChatSessionSchema>;
-export type InsertChatMessageType = z.infer<typeof insertChatMessageSchema>;
-export type InsertDocumentType = z.infer<typeof insertDocumentSchema>;
-export type InsertSearchResultType = z.infer<typeof insertSearchResultSchema>;
