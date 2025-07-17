@@ -6,6 +6,7 @@ GPT-4 기반 문서 생성 플랫폼 - 챗봇 대화를 통해 전문 문서를 
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
+Preferred language: Korean (한국어)
 
 ## System Architecture
 풀스택 JavaScript 아키텍처 사용:
