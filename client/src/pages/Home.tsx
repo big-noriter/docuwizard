@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, MessageSquare, FileText, Clock, TrendingUp } from 'lucide-react';
+import { Plus, MessageSquare, FileText, Clock, TrendingUp, Brain, Sparkles } from 'lucide-react';
 import { useChatSessions } from '@/hooks/useChat';
 import { useDocuments } from '@/hooks/useDocument';
 import { generateUserId, formatDateTime, truncateText } from '@/lib/utils';
 import ChatBot from '@/components/ChatBot';
 import DocumentViewer from '@/components/DocumentViewer';
+import AdvancedReportGenerator from '@/components/AdvancedReportGenerator';
 
 export default function Home() {
   const [userId, setUserId] = useState<string>('');
   const [currentSessionId, setCurrentSessionId] = useState<string>('');
-  const [currentView, setCurrentView] = useState<'chat' | 'document' | 'list'>('list');
+  const [currentView, setCurrentView] = useState<'chat' | 'document' | 'list' | 'advanced'>('list');
   const [selectedDocumentId, setSelectedDocumentId] = useState<string>('');
 
   const { sessions, createSession, isCreating } = useChatSessions(userId);
@@ -57,6 +58,15 @@ export default function Home() {
     setSelectedDocumentId('');
   };
 
+  const handleAdvancedReportClick = () => {
+    setCurrentView('advanced');
+  };
+
+  const handleReportGenerated = (documentId: string) => {
+    setSelectedDocumentId(documentId);
+    setCurrentView('document');
+  };
+
   const renderDashboard = () => (
     <div className="space-y-6">
       {/* 헤더 */}
@@ -67,10 +77,16 @@ export default function Home() {
             GPT-4 기반 챗봇으로 전문적인 문서를 빠르게 생성하세요
           </p>
         </div>
-        <Button onClick={handleNewChat} disabled={isCreating}>
-          <Plus className="w-4 h-4 mr-2" />
-          새 채팅 시작
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={handleAdvancedReportClick} variant="outline">
+            <Sparkles className="w-4 h-4 mr-2" />
+            고급 보고서 생성
+          </Button>
+          <Button onClick={handleNewChat} disabled={isCreating}>
+            <Plus className="w-4 h-4 mr-2" />
+            새 채팅 시작
+          </Button>
+        </div>
       </div>
 
       {/* 통계 카드 */}
@@ -244,6 +260,31 @@ export default function Home() {
           documentId={selectedDocumentId}
           onBack={handleBackToList}
         />
+      </div>
+    );
+  }
+
+  if (currentView === 'advanced') {
+    return (
+      <div className="h-full flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Brain className="w-5 h-5 text-purple-600" />
+            고급 문서 생성기
+          </h2>
+          <Button variant="outline" onClick={handleBackToList}>
+            목록으로 돌아가기
+          </Button>
+        </div>
+        <div className="flex-1 min-h-0 p-6">
+          <div className="max-w-4xl mx-auto h-full">
+            <AdvancedReportGenerator
+              sessionId={currentSessionId || `temp_${Date.now()}`}
+              userId={userId}
+              onReportGenerated={handleReportGenerated}
+            />
+          </div>
+        </div>
       </div>
     );
   }

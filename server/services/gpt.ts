@@ -26,8 +26,17 @@ export interface GPTResponse {
   nextQuestions?: string[];
   needsSearch?: boolean;
   needsDiagram?: boolean;
-  diagramType?: "flowchart" | "sequence" | "erd" | "gantt";
+  diagramType?: "flowchart" | "sequence" | "erd" | "gantt" | "mindmap" | "pie" | "organizational";
+  needsTable?: boolean;
+  tableData?: TableData[];
   metadata?: any;
+}
+
+export interface TableData {
+  title: string;
+  headers: string[];
+  rows: string[][];
+  description?: string;
 }
 
 export class GPTService {
@@ -104,6 +113,149 @@ Markdown 형식으로 완전한 문서를 생성하세요. 구조화되고 전�
     });
 
     return response.choices[0].message.content!;
+  }
+
+  // 심층 보고서 생성 (표, 차트, 마인드맵 포함)
+  async generateInDepthReport(
+    topic: string,
+    userRequirements: string,
+    searchResults?: any[]
+  ): Promise<{
+    content: string;
+    tables: TableData[];
+    mindmapData: any;
+    chartData: any[];
+  }> {
+    const systemPrompt = `당신은 전문 연구 분석가입니다. 주어진 주제에 대해 표, 마인드맵, 차트가 포함된 심층 보고서를 생성하세요.
+
+주제: ${topic}
+요구사항: ${userRequirements}
+
+${searchResults ? `참고 자료:
+${JSON.stringify(searchResults, null, 2)}` : ''}
+
+다음 JSON 형식으로 응답하세요:
+{
+  "content": "Markdown 형식의 메인 보고서 내용 (최소 3000자 이상의 상세한 분석)",
+  "tables": [
+    {
+      "title": "표 제목",
+      "headers": ["컬럼1", "컬럼2", "컬럼3"],
+      "rows": [["데이터1", "데이터2", "데이터3"]],
+      "description": "표에 대한 설명"
+    }
+  ],
+  "mindmapData": {
+    "central_topic": "중심 주제",
+    "branches": [
+      {
+        "topic": "주요 분기 1",
+        "subtopics": ["세부항목1", "세부항목2"]
+      }
+    ]
+  },
+  "chartData": [
+    {
+      "type": "pie|bar|line",
+      "title": "차트 제목",
+      "data": [{"label": "항목", "value": 숫자}]
+    }
+  ]
+}`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "system", content: systemPrompt }],
+      response_format: { type: "json_object" },
+      temperature: 0.5,
+      max_tokens: 4000,
+    });
+
+    return JSON.parse(response.choices[0].message.content!);
+  }
+
+  // 데이터 기반 분석표 생성
+  async generateAnalysisTable(
+    dataType: string,
+    criteria: string[],
+    entities: string[]
+  ): Promise<TableData> {
+    const systemPrompt = `${dataType}에 대한 분석표를 생성하세요.
+
+분석 기준: ${criteria.join(', ')}
+대상 항목: ${entities.join(', ')}
+
+다음 JSON 형식으로 응답하세요:
+{
+  "title": "분석표 제목",
+  "headers": ["항목", ...분석기준들],
+  "rows": [각 대상 항목별 데이터 배열],
+  "description": "표에 대한 설명"
+}`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "system", content: systemPrompt }],
+      response_format: { type: "json_object" },
+      temperature: 0.3,
+    });
+
+    return JSON.parse(response.choices[0].message.content!);
+  }
+
+  // SWOT 분석 생성
+  async generateSWOTAnalysis(subject: string): Promise<{
+    content: string;
+    table: TableData;
+    mindmap: any;
+  }> {
+    const systemPrompt = `${subject}에 대한 SWOT 분석을 수행하세요.
+
+다음 JSON 형식으로 응답하세요:
+{
+  "content": "SWOT 분석 설명 (Markdown 형식)",
+  "table": {
+    "title": "SWOT 분석표",
+    "headers": ["구분", "내용", "중요도", "영향도"],
+    "rows": [
+      ["강점(Strengths)", "구체적 강점", "높음", "긍정적"],
+      ["약점(Weaknesses)", "구체적 약점", "중간", "부정적"],
+      ["기회(Opportunities)", "구체적 기회", "높음", "긍정적"],
+      ["위험(Threats)", "구체적 위험", "중간", "부정적"]
+    ],
+    "description": "SWOT 요소별 중요도와 영향도 분석"
+  },
+  "mindmap": {
+    "central_topic": "${subject} SWOT 분석",
+    "branches": [
+      {
+        "topic": "강점 (Strengths)",
+        "subtopics": ["구체적 강점들"]
+      },
+      {
+        "topic": "약점 (Weaknesses)",
+        "subtopics": ["구체적 약점들"]
+      },
+      {
+        "topic": "기회 (Opportunities)",
+        "subtopics": ["구체적 기회들"]
+      },
+      {
+        "topic": "위험 (Threats)",
+        "subtopics": ["구체적 위험들"]
+      }
+    ]
+  }
+}`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "system", content: systemPrompt }],
+      response_format: { type: "json_object" },
+      temperature: 0.4,
+    });
+
+    return JSON.parse(response.choices[0].message.content!);
   }
 
   // 문서 개선 제안

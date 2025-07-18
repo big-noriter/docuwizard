@@ -2,7 +2,7 @@ import mermaid from 'mermaid';
 import puppeteer from 'puppeteer';
 
 export interface DiagramConfig {
-  type: 'flowchart' | 'sequence' | 'erd' | 'gantt' | 'pie' | 'gitgraph';
+  type: 'flowchart' | 'sequence' | 'erd' | 'gantt' | 'pie' | 'gitgraph' | 'mindmap' | 'organizational';
   theme: 'default' | 'dark' | 'forest' | 'neutral';
   width?: number;
   height?: number;
@@ -172,6 +172,139 @@ ${data.map(item => `    "${item.label}" : ${item.value}`).join('\n')}
 `;
 
     return await this.generateDiagram(mermaidCode, { type: 'pie', theme: 'default' });
+  }
+
+  // 마인드맵 생성
+  async generateMindmap(data: {
+    central_topic: string;
+    branches: Array<{
+      topic: string;
+      subtopics: string[];
+      color?: string;
+    }>;
+  }): Promise<DiagramResult> {
+    const mermaidCode = `
+mindmap
+  root)${data.central_topic}(
+${data.branches.map((branch, branchIndex) => {
+  const mainBranch = `    ${branch.topic}`;
+  const subBranches = branch.subtopics.map(subtopic => 
+    `      ${subtopic}`
+  ).join('\n');
+  return `${mainBranch}\n${subBranches}`;
+}).join('\n')}
+`;
+
+    return await this.generateDiagram(mermaidCode, { type: 'mindmap', theme: 'default' });
+  }
+
+  // 계층적 조직도/마인드맵 생성
+  async generateHierarchicalMindmap(data: {
+    title: string;
+    levels: Array<{
+      name: string;
+      children: Array<{
+        name: string;
+        details?: string[];
+      }>;
+    }>;
+  }): Promise<DiagramResult> {
+    const mermaidCode = `
+flowchart TD
+    A["${data.title}"] 
+${data.levels.map((level, levelIndex) => {
+  const levelId = `L${levelIndex}`;
+  const levelNode = `    ${levelId}["${level.name}"]`;
+  const connection = `    A --> ${levelId}`;
+  
+  const children = level.children.map((child, childIndex) => {
+    const childId = `${levelId}C${childIndex}`;
+    const childNode = `    ${childId}["${child.name}"]`;
+    const childConnection = `    ${levelId} --> ${childId}`;
+    
+    if (child.details && child.details.length > 0) {
+      const details = child.details.map((detail, detailIndex) => {
+        const detailId = `${childId}D${detailIndex}`;
+        return `    ${detailId}["${detail}"]\n    ${childId} --> ${detailId}`;
+      }).join('\n');
+      return `${childNode}\n${childConnection}\n${details}`;
+    }
+    
+    return `${childNode}\n${childConnection}`;
+  }).join('\n');
+  
+  return `${levelNode}\n${connection}\n${children}`;
+}).join('\n')}
+
+    classDef titleClass fill:#e1f5fe,stroke:#01579b,stroke-width:3px,color:#000
+    classDef levelClass fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000
+    classDef childClass fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px,color:#000
+    classDef detailClass fill:#fff3e0,stroke:#e65100,stroke-width:1px,color:#000
+    
+    class A titleClass
+${data.levels.map((_, levelIndex) => `    class L${levelIndex} levelClass`).join('\n')}
+`;
+
+    return await this.generateDiagram(mermaidCode, { type: 'flowchart', theme: 'default' });
+  }
+
+  // SWOT 분석 다이어그램 생성
+  async generateSWOTDiagram(data: {
+    title: string;
+    strengths: string[];
+    weaknesses: string[];
+    opportunities: string[];
+    threats: string[];
+  }): Promise<DiagramResult> {
+    const mermaidCode = `
+flowchart LR
+    A["${data.title}<br/>SWOT 분석"]
+    
+    subgraph "내부 요인"
+        S["💪 강점<br/>(Strengths)"]
+        W["⚠️ 약점<br/>(Weaknesses)"]
+    end
+    
+    subgraph "외부 요인"
+        O["🌟 기회<br/>(Opportunities)"]
+        T["⚡ 위험<br/>(Threats)"]
+    end
+    
+    A --> S
+    A --> W
+    A --> O
+    A --> T
+    
+${data.strengths.map((item, index) => 
+  `    S${index + 1}["${item}"]\n    S --> S${index + 1}`
+).join('\n')}
+
+${data.weaknesses.map((item, index) => 
+  `    W${index + 1}["${item}"]\n    W --> W${index + 1}`
+).join('\n')}
+
+${data.opportunities.map((item, index) => 
+  `    O${index + 1}["${item}"]\n    O --> O${index + 1}`
+).join('\n')}
+
+${data.threats.map((item, index) => 
+  `    T${index + 1}["${item}"]\n    T --> T${index + 1}`
+).join('\n')}
+
+    classDef centerClass fill:#e3f2fd,stroke:#1976d2,stroke-width:3px,color:#000
+    classDef strengthClass fill:#e8f5e8,stroke:#388e3c,stroke-width:2px,color:#000
+    classDef weaknessClass fill:#ffebee,stroke:#d32f2f,stroke-width:2px,color:#000
+    classDef opportunityClass fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
+    classDef threatClass fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
+    
+    class A centerClass
+    class S strengthClass
+    class W weaknessClass
+    class O opportunityClass
+    class T threatClass
+`;
+
+    return await this.generateDiagram(mermaidCode, { type: 'flowchart', theme: 'default' });
   }
 
   // Mermaid 코드 검증

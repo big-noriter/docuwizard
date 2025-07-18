@@ -33,6 +33,14 @@ Preferred language: Korean (한국어)
 - Mermaid.js: 다이어그램 생성
 
 ## Recent Changes
+- 2025-07-18: 심층 보고서 생성 기능 완성
+  ✓ 표와 마인드맵이 포함된 전문적인 분석 보고서 자동 생성
+  ✓ SWOT 분석 자동 생성 및 시각화 기능 추가
+  ✓ Mermaid.js 기반 다이어그램 자동 생성 및 렌더링
+  ✓ AdvancedReportGenerator 컴포넌트로 고급 문서 작성 인터페이스 구현
+  ✓ DocumentViewer에서 데이터 테이블과 다이어그램 완벽 표시
+  ✓ 웹 검색 기반 최신 데이터 수집 및 분석 기능
+  ✓ 실제와 같은 전문 보고서 템플릿 및 포맷팅
 - 2025-01-16: 프로젝트 초기 구조 완성, 데이터베이스 스키마 설계, 기본 컴포넌트 구현
 - 백엔드/프론트엔드 기본 구조 생성, API 키 환경변수 설정 완료
 - 2025-01-16: React controlled/uncontrolled 컴포넌트 문제 해결
