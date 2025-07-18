@@ -12,10 +12,13 @@ import {
   Loader2, 
   Sparkles,
   TrendingUp,
-  Target
+  Target,
+  AlertCircle,
+  CheckCircle
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { formatDateTime } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 interface AdvancedReportGeneratorProps {
   sessionId: string;
@@ -32,6 +35,7 @@ export default function AdvancedReportGenerator({
   const [requirements, setRequirements] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [activeTab, setActiveTab] = useState<'report' | 'swot' | 'analysis'>('report');
+  const { toast } = useToast();
 
   // 심층 보고서 생성
   const handleGenerateReport = async () => {
@@ -52,8 +56,17 @@ export default function AdvancedReportGenerator({
       onReportGenerated?.(response.document.id);
       setTopic('');
       setRequirements('');
+      toast({
+        title: "보고서 생성 완료",
+        description: "심층 보고서가 성공적으로 생성되었습니다.",
+      });
     } catch (error) {
       console.error('심층 보고서 생성 실패:', error);
+      toast({
+        title: "생성 실패",
+        description: "보고서 생성 중 오류가 발생했습니다. 다시 시도해주세요.",
+        variant: "destructive",
+      });
     } finally {
       setIsGenerating(false);
     }
@@ -76,8 +89,17 @@ export default function AdvancedReportGenerator({
 
       onReportGenerated?.(response.document.id);
       setTopic('');
+      toast({
+        title: "SWOT 분석 완료",
+        description: "SWOT 분석이 성공적으로 생성되었습니다.",
+      });
     } catch (error) {
       console.error('SWOT 분석 생성 실패:', error);
+      toast({
+        title: "생성 실패",
+        description: "SWOT 분석 생성 중 오류가 발생했습니다. 다시 시도해주세요.",
+        variant: "destructive",
+      });
     } finally {
       setIsGenerating(false);
     }
@@ -103,9 +125,17 @@ export default function AdvancedReportGenerator({
         }
       });
 
-      console.log('분석표 생성 완료:', response);
+      toast({
+        title: "분석표 생성 완료",
+        description: "비교 분석표가 성공적으로 생성되었습니다.",
+      });
     } catch (error) {
       console.error('분석표 생성 실패:', error);
+      toast({
+        title: "생성 실패",
+        description: "분석표 생성 중 오류가 발생했습니다. 다시 시도해주세요.",
+        variant: "destructive",
+      });
     } finally {
       setIsGenerating(false);
     }

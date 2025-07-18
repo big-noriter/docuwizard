@@ -308,6 +308,47 @@ ${feedback}
 
     return response.choices[0].message.content!;
   }
+
+  // 분석표 생성
+  async generateAnalysisTable(
+    dataType: string,
+    criteria: string[],
+    entities: string[]
+  ): Promise<{
+    table: {
+      headers: string[];
+      rows: string[][];
+    };
+    content: string;
+    chartData?: Array<{ label: string; value: number }>;
+  }> {
+    const systemPrompt = `당신은 데이터 분석 전문가입니다. 주어진 정보를 바탕으로 분석표를 생성하세요.
+
+분석 유형: ${dataType}
+평가 기준: ${criteria.join(', ')}
+비교 대상: ${entities.join(', ')}
+
+다음 형식으로 JSON 응답을 제공하세요:
+{
+  "table": {
+    "headers": ["항목", "기준1", "기준2", ...],
+    "rows": [["대상1", "값1", "값2", ...], ...]
+  },
+  "content": "분석표에 대한 설명과 주요 발견사항을 포함한 상세 내용",
+  "chartData": [{"label": "항목명", "value": 숫자값}, ...]
+}
+
+값은 점수(1-10), 등급(A-F), 또는 구체적인 수치로 표현하세요.`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "system", content: systemPrompt }],
+      response_format: { type: "json_object" },
+      temperature: 0.4,
+    });
+
+    return JSON.parse(response.choices[0].message.content!);
+  }
 }
 
 export const gptService = new GPTService();
