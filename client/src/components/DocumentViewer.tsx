@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Download, ExternalLink, FileText, Loader2, Table, Network, BarChart3, Brain } from 'lucide-react';
+import { Download, ExternalLink, FileText, Loader2, Table, Network, BarChart3, Brain, Home, ArrowLeft } from 'lucide-react';
 import { useDocumentDetail, useDocumentExport } from '@/hooks/useDocument';
 import { formatDateTime } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
@@ -146,7 +146,8 @@ export default function DocumentViewer({ documentId, onBack }: DocumentViewerPro
             
             {onBack && (
               <Button variant="outline" onClick={onBack} size="sm">
-                돌아가기
+                <Home className="w-4 h-4 mr-2" />
+                메인화면으로
               </Button>
             )}
           </div>

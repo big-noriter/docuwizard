@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Send, Bot, User, FileText, Search, BarChart3, Lightbulb } from 'lucide-react';
+import { Send, Bot, User, FileText, Search, BarChart3, Lightbulb, Home, ArrowLeft } from 'lucide-react';
 import { useChat } from '@/hooks/useChat';
 import { cn, formatTime } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
@@ -11,9 +11,10 @@ interface ChatBotProps {
   sessionId: string;
   onTemplateSelect?: (templateId: string) => void;
   onDocumentGenerate?: (sessionId: string, templateId: string) => void;
+  onBackToHome?: () => void;
 }
 
-export default function ChatBot({ sessionId, onTemplateSelect }: ChatBotProps) {
+export default function ChatBot({ sessionId, onTemplateSelect, onBackToHome }: ChatBotProps) {
   const [inputValue, setInputValue] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { messages, isTyping, sendMessage, isError, error } = useChat(sessionId);
@@ -126,10 +127,18 @@ export default function ChatBot({ sessionId, onTemplateSelect }: ChatBotProps) {
   return (
     <Card className="flex flex-col h-full">
       <CardHeader className="border-b">
-        <CardTitle className="flex items-center gap-2">
-          <Bot className="w-5 h-5 text-primary" />
-          AI 문서 생성 어시스턴트
-        </CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <Bot className="w-5 h-5 text-primary" />
+            AI 문서 생성 어시스턴트
+          </CardTitle>
+          {onBackToHome && (
+            <Button variant="outline" size="sm" onClick={onBackToHome}>
+              <Home className="w-4 h-4 mr-2" />
+              메인화면
+            </Button>
+          )}
+        </div>
       </CardHeader>
       
       <CardContent className="flex-1 p-0 flex flex-col">

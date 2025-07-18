@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, MessageSquare, FileText, Clock, TrendingUp, Brain, Sparkles } from 'lucide-react';
+import { Plus, MessageSquare, FileText, Clock, TrendingUp, Brain, Sparkles, Home } from 'lucide-react';
 import { useChatSessions } from '@/hooks/useChat';
 import { useDocuments } from '@/hooks/useDocument';
 import { generateUserId, formatDateTime, truncateText } from '@/lib/utils';
@@ -235,7 +235,8 @@ export default function Home() {
         <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-lg font-semibold">채팅 세션</h2>
           <Button variant="outline" onClick={handleBackToList}>
-            목록으로 돌아가기
+            <Home className="w-4 h-4 mr-2" />
+            메인화면으로
           </Button>
         </div>
         <div className="flex-1 min-h-0">
@@ -247,6 +248,7 @@ export default function Home() {
             onDocumentGenerate={(sessionId, templateId) => {
               console.log('Document generation requested:', { sessionId, templateId });
             }}
+            onBackToHome={handleBackToList}
           />
         </div>
       </div>
@@ -273,7 +275,8 @@ export default function Home() {
             고급 문서 생성기
           </h2>
           <Button variant="outline" onClick={handleBackToList}>
-            목록으로 돌아가기
+            <Home className="w-4 h-4 mr-2" />
+            메인화면으로
           </Button>
         </div>
         <div className="flex-1 min-h-0 p-6">
