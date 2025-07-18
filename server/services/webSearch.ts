@@ -1,4 +1,4 @@
-// import { web_search } from "@/utils/webSearch"; // 웹 검색 API는 현재 비활성화됨
+import { webSearch } from "../utils/webSearch";
 
 export interface SearchResult {
   title: string;
@@ -109,16 +109,33 @@ export class WebSearchService {
   }
 
   private async performWebSearch(query: string, maxResults: number): Promise<SearchResult[]> {
-    // 실제 구현에서는 웹 검색 API 사용
-    // 현재는 시뮬레이션 데이터 반환
-    return [
-      {
-        title: `${query} 관련 정보`,
-        url: `https://example.com/search?q=${encodeURIComponent(query)}`,
-        snippet: `${query}에 대한 상세 정보입니다. 최신 데이터와 분석 결과를 포함하고 있습니다.`,
-        relevanceScore: 0.9
+    try {
+      // 실제 웹 검색 수행
+      const searchResults = await webSearch(query);
+      
+      if (!searchResults || !Array.isArray(searchResults)) {
+        throw new Error("웹 검색 결과가 없습니다.");
       }
-    ];
+      
+      // 검색 결과를 우리 형식으로 변환
+      return searchResults.slice(0, maxResults).map((result, index) => ({
+        title: result.title || `검색 결과 ${index + 1}`,
+        url: result.url || '',
+        snippet: result.content || result.snippet || result.description || '',
+        relevanceScore: 0.9 - (index * 0.1)
+      }));
+    } catch (error) {
+      console.error('웹 검색 오류:', error);
+      // 검색 실패 시 기본 응답 반환
+      return [
+        {
+          title: `${query} 관련 정보 검색 중`,
+          url: '',
+          snippet: `"${query}"에 대한 최신 정보를 찾고 있습니다. 잠시 후 다시 시도해보세요.`,
+          relevanceScore: 0.5
+        }
+      ];
+    }
   }
 
   private async processSearchResults(results: SearchResult[]): Promise<SearchResult[]> {

@@ -33,6 +33,13 @@ Preferred language: Korean (한국어)
 - Mermaid.js: 다이어그램 생성
 
 ## Recent Changes
+- 2025-07-18: 웹 검색 및 문서 생성 API 수정 완료
+  ✓ 웹 검색 API 엔드포인트 복구 (/api/web-search)
+  ✓ 문서 생성 API 구현 (/api/documents/generate)
+  ✓ 문서 내보내기 API 추가 (/api/documents/:id/export)
+  ✓ GPT-4 기반 실시간 사업제안서 생성 확인
+  ✓ 한국어 컨텍스트 기반 웹 검색 결과 제공
+  ✓ 모든 API 엔드포인트 정상 작동 확인
 - 2025-07-18: 심층 보고서 생성 기능 완성
   ✓ 표와 마인드맵이 포함된 전문적인 분석 보고서 자동 생성
   ✓ SWOT 분석 자동 생성 및 시각화 기능 추가

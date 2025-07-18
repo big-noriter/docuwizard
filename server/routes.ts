@@ -59,7 +59,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 채팅 메시지 처리
-  app.post("/api/chat/message", async (req, res) => {
+  app.post("/api/chat", async (req, res) => {
     try {
       const { sessionId, message } = req.body;
       
@@ -278,7 +278,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // 웹 검색 API
-  app.post("/api/search", async (req, res) => {
+  app.post("/api/web-search", async (req, res) => {
     try {
       const { query, type = "general" } = req.body;
       

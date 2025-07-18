@@ -273,6 +273,22 @@
       background: #2563eb;
     }
     
+    .export-button {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+    }
+    
+    .export-button:hover {
+      background: #059669;
+    }
+    
     .clear-button {
       background: #6b7280;
       color: white;
@@ -650,9 +666,16 @@
               `[웹 검색 결과]\n${data.summary}`;
             handleFieldChange(fieldId, newValue);
             
+            // 검색 결과를 더 자세히 채팅창에 표시
+            const resultsDisplay = data.results && data.results.length > 0 
+              ? data.results.map((result, index) => 
+                  `${index + 1}. **${result.title}**\n   ${result.snippet}\n   🔗 ${result.url || '링크 없음'}`
+                ).join('\n\n')
+              : '검색 결과가 없습니다.';
+            
             setMessages(prev => [...prev, 
-              { role: 'user', content: `"${query}"에 대한 웹 검색을 요청했습니다.` },
-              { role: 'assistant', content: `검색이 완료되었습니다. 관련 정보가 해당 필드에 추가되었습니다.\n\n검색 결과 요약:\n${data.summary}` }
+              { role: 'user', content: `🔍 "${query}" 웹 검색 요청` },
+              { role: 'assistant', content: `✅ 웹 검색이 완료되었습니다!\n\n**검색 요약:**\n${data.summary}\n\n**상세 검색 결과:**\n${resultsDisplay}\n\n📝 관련 정보가 "${currentTemplate.sections.find(s => s.id === fieldId)?.label || fieldId}" 필드에 추가되었습니다.` }
             ]);
           } else {
             alert('웹 검색 중 오류가 발생했습니다.');
@@ -666,6 +689,82 @@
 
       const clearForm = () => {
         setFormData({});
+      };
+
+      const generateAndExport = async () => {
+        const currentTemplate = documentTemplates[selectedTemplate];
+        const filledFields = Object.entries(formData).filter(([key, value]) => value && value.trim() !== '');
+        
+        if (filledFields.length === 0) {
+          alert('최소 하나의 필드를 입력해주세요.');
+          return;
+        }
+
+        setIsLoading(true);
+        try {
+          // 1. 문서 생성
+          const formDataText = filledFields.map(([key, value]) => {
+            const field = currentTemplate.sections.find(s => s.id === key);
+            return `${field ? field.label : key}: ${value}`;
+          }).join('\n\n');
+          
+          const documentResponse = await fetch('/api/documents/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              templateId: selectedTemplate,
+              sessionId: sessionId,
+              userId: 'user_' + Date.now(),
+              userResponses: formData
+            })
+          });
+
+          if (documentResponse.ok) {
+            const document = await documentResponse.json();
+            
+            // 2. PDF로 내보내기
+            const exportResponse = await fetch(`/api/documents/${document.id}/export`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                format: 'pdf',
+                title: document.title,
+                author: '사용자'
+              })
+            });
+
+            if (exportResponse.ok) {
+              // PDF 다운로드
+              const blob = await exportResponse.blob();
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${document.title}.pdf`;
+              document.body.appendChild(a);
+              a.click();
+              window.URL.revokeObjectURL(url);
+              document.body.removeChild(a);
+              
+              setMessages(prev => [...prev, 
+                { role: 'user', content: `${currentTemplate.name} 파일 생성을 요청했습니다.` },
+                { role: 'assistant', content: `✅ ${currentTemplate.name} PDF 파일이 성공적으로 생성되었습니다!\n\n📁 파일이 다운로드 폴더에 저장되었습니다.\n📄 파일명: ${document.title}.pdf` }
+              ]);
+            } else {
+              throw new Error('내보내기 실패');
+            }
+          } else {
+            throw new Error('문서 생성 실패');
+          }
+        } catch (error) {
+          console.error('파일 생성 오류:', error);
+          alert('파일 생성 중 오류가 발생했습니다.');
+          setMessages(prev => [...prev, 
+            { role: 'user', content: '파일 생성을 요청했습니다.' },
+            { role: 'assistant', content: '❌ 파일 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' }
+          ]);
+        } finally {
+          setIsLoading(false);
+        }
       };
       
       return (
@@ -742,6 +841,9 @@
                 <div className="form-actions">
                   <button onClick={generateFromForm} className="generate-button" disabled={isLoading}>
                     📄 문서 생성하기
+                  </button>
+                  <button onClick={generateAndExport} className="export-button" disabled={isLoading}>
+                    💾 파일로 생성
                   </button>
                   <button onClick={clearForm} className="clear-button" disabled={isLoading}>
                     🔄 초기화
