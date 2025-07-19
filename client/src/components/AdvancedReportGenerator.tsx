@@ -45,12 +45,12 @@ export default function AdvancedReportGenerator({
     try {
       const response = await apiRequest('/api/reports/generate', {
         method: 'POST',
-        body: {
+        body: JSON.stringify({
           topic,
           requirements: requirements || '표와 마인드맵이 포함된 상세한 분석 보고서를 작성해주세요.',
           sessionId,
           userId
-        }
+        })
       });
 
       onReportGenerated?.(response.document.id);
@@ -80,11 +80,11 @@ export default function AdvancedReportGenerator({
     try {
       const response = await apiRequest('/api/analysis/swot', {
         method: 'POST',
-        body: {
+        body: JSON.stringify({
           subject: topic,
           sessionId,
           userId
-        }
+        })
       });
 
       onReportGenerated?.(response.document.id);
@@ -116,13 +116,13 @@ export default function AdvancedReportGenerator({
     try {
       const response = await apiRequest('/api/analysis/table', {
         method: 'POST',
-        body: {
+        body: JSON.stringify({
           dataType: '비교 분석',
           criteria,
           entities: entities.length > 0 ? entities : [topic],
           sessionId,
           userId
-        }
+        })
       });
 
       toast({

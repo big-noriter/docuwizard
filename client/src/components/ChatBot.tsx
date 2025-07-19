@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Send, Bot, User, FileText, Search, BarChart3, Lightbulb, Home, ArrowLeft } from 'lucide-react';
+import { Send, Bot, User, FileText, Search, BarChart3, Lightbulb, Home as HomeIcon, ArrowLeft } from 'lucide-react';
 import { useChat } from '@/hooks/useChat';
 import { cn, formatTime } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
@@ -134,7 +134,7 @@ export default function ChatBot({ sessionId, onTemplateSelect, onBackToHome }: C
           </CardTitle>
           {onBackToHome && (
             <Button variant="outline" size="sm" onClick={onBackToHome}>
-              <Home className="w-4 h-4 mr-2" />
+              <HomeIcon className="w-4 h-4 mr-2" />
               메인화면
             </Button>
           )}

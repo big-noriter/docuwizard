@@ -174,34 +174,7 @@ ${JSON.stringify(searchResults, null, 2)}` : ''}
     return JSON.parse(response.choices[0].message.content!);
   }
 
-  // 데이터 기반 분석표 생성
-  async generateAnalysisTable(
-    dataType: string,
-    criteria: string[],
-    entities: string[]
-  ): Promise<TableData> {
-    const systemPrompt = `${dataType}에 대한 분석표를 생성하세요.
 
-분석 기준: ${criteria.join(', ')}
-대상 항목: ${entities.join(', ')}
-
-다음 JSON 형식으로 응답하세요:
-{
-  "title": "분석표 제목",
-  "headers": ["항목", ...분석기준들],
-  "rows": [각 대상 항목별 데이터 배열],
-  "description": "표에 대한 설명"
-}`;
-
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [{ role: "system", content: systemPrompt }],
-      response_format: { type: "json_object" },
-      temperature: 0.3,
-    });
-
-    return JSON.parse(response.choices[0].message.content!);
-  }
 
   // SWOT 분석 생성
   async generateSWOTAnalysis(subject: string): Promise<{

@@ -25,6 +25,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sessionData = {
         ...validatedData,
         id: `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        title: validatedData.title || `새 채팅 - ${new Date().toLocaleString()}`,
         createdAt: new Date(),
         updatedAt: new Date()
       };
@@ -313,7 +314,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const report = await gptService.generateInDepthReport(
         topic,
         requirements,
-        searchResults
+        Array.isArray(searchResults) ? searchResults : [searchResults]
       );
       
       // 마인드맵 생성
@@ -436,7 +437,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const table = await gptService.generateAnalysisTable(dataType, criteria, entities);
       
       // 차트 데이터 변환 (표 데이터를 기반으로)
-      const chartData = table.rows.map(row => ({
+      const chartData = table.table.rows.map(row => ({
         label: row[0],
         value: parseFloat(row[1]) || Math.random() * 100
       }));
